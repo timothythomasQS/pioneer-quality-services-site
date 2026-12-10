@@ -21,6 +21,7 @@ async function fixture(role='employee'){
   let body={ok:true};
   if(url==='/api/config')body={ready:true,googleClientId:'test.apps.googleusercontent.com'};
   else if(url.startsWith('/api/dashboard'))body=url.includes('employee=bob')?{...data,profile:{id:'bob',name:'Bob',email:'bob@example.com',role:'employee'}}:data;
+  else if(url==='/api/time-requests')body={requests:[]};
   else if(url==='/api/employees')body={employees:[{...person,counters:counts},{id:'bob',name:'Bob',email:'bob@example.com',role:'employee',counters:counts}],invitations:[]};
   return new Response(JSON.stringify(body),{status:200,headers:{'Content-Type':'application/json'}});
  };
@@ -74,5 +75,16 @@ test('submitted text is rendered as text and sign-out clears employee records',a
  assert.ok($('bids').textContent.includes('<img src=x onerror=alert(1)>'));
  $('signout').click();await pause();
  assert.equal($('workspace').hidden,true);assert.equal($('signin').hidden,false);assert.equal($('bids').textContent,'');
+ dom.window.close();
+});
+test('check-in collects work details without manual time controls',async()=>{
+ const {$,window,calls,dom}=await fixture();
+ $('clock-start').click();assert.equal($('clock-dialog').open,true);
+ const form=$('clock-form');form.elements.quest.value='Prepare proposal';form.elements.description.value='Review scope and pricing';
+ assert.equal(form.querySelector('input[type=datetime-local]'),null);
+ form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await pause();await pause();
+ const payload=JSON.parse(calls.find(c=>c.url==='/api/clock-in').options.body);
+ assert.deepEqual(payload,{quest:'Prepare proposal',description:'Review scope and pricing'});
+ assert.equal($('clock-dialog').open,false);
  dom.window.close();
 });

@@ -6,7 +6,7 @@ import {onRequest,hashToken} from '../lib/api.js';
 import {generateKeyPair, exportJWK, SignJWT} from 'jose';
 const origin='https://www.pioneerqualityservicesllc.com';
 class D1 {
- constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_employee_hub.sql',import.meta.url),'utf8'));}
+ constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_employee_hub.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_time_tracking.sql',import.meta.url),'utf8'));}
  prepare(sql){
   const db=this.db;
   const statement=(args=[])=>({
@@ -84,12 +84,12 @@ test('stage transitions retain attribution and cannot be changed by another empl
 });
 test('activity records credit only their authenticated owner and require supporting details',async()=>{
  const {request}=await fixture();
- const activity={id:crypto.randomUUID(),metric:'prep',title:'Estimate',description:'Site walk and pricing',amount:1.25,activity_date:'2026-12-10',user_id:'bob'};
+ const activity={id:crypto.randomUUID(),metric:'skills',title:'Estimate',description:'Site walk and pricing',amount:1,activity_date:'2026-12-10',user_id:'bob'};
  assert.equal((await request('/api/activities',{method:'POST',body:activity})).status,201);
  assert.equal((await request('/api/activities',{method:'POST',body:activity})).status,200);
  const result=(await request('/api/dashboard')).body;
- assert.equal(result.personal.prep,1.25);assert.equal(result.company.prep,1.25);
- assert.equal((await request('/api/dashboard',{user:'bob'})).body.personal.prep,0);
+ assert.equal(result.personal.skills,1);assert.equal(result.company.skills,1);
+ assert.equal((await request('/api/dashboard',{user:'bob'})).body.personal.skills,0);
  assert.equal((await request('/api/activities',{method:'POST',body:{...activity,metric:'awarded'}})).status,400);
  assert.equal((await request('/api/activities',{method:'POST',body:{...activity,amount:0.1}})).status,400);
  assert.equal((await request('/api/activities',{method:'POST',body:{...activity,description:''}})).status,400);
@@ -113,8 +113,8 @@ test('goals and notes are personal and never grant unrecorded progress',async()=
  assert.equal((await request('/api/dashboard',{user:'bob'})).body.notes,'');
 });
 test('reward balance cannot be overspent and logout revokes access',async()=>{
- const {request}=await fixture();
- await request('/api/activities',{method:'POST',body:{id:crypto.randomUUID(),metric:'prep',title:'Estimates',description:'Historic preparation record',amount:25,activity_date:'2026-12-10'}});
+ const {request,DB}=await fixture();
+ DB.db.prepare('INSERT INTO time_entries(id,user_id,quest,description,started_at,ended_at) VALUES(?,?,?,?,?,?)').run(crypto.randomUUID(),'alice','Estimates','Preparation',100,90100);
  assert.equal((await request('/api/dashboard')).body.earnedPoints,120);
  const results=await Promise.all(Array.from({length:4},()=>request('/api/redemptions',{method:'POST',body:{item:'coffee'}})));
  assert.equal(results.filter(r=>r.status===201).length,3);
@@ -159,4 +159,29 @@ test('Google signatures, audience, expiry, verified email, invitations, and admi
   assert.equal((await login({subject:'google-admin-sub',email:'admin@example.com'})).status,200);
   assert.equal(DB.db.prepare("SELECT role FROM users WHERE id='google-admin-sub'").get().role,'admin');
  } finally {globalThis.fetch=originalFetch;}
+});
+
+test('server clocks resist manual edits and corrections require admin review',async()=>{
+ const {request,DB}=await fixture();
+ const begin=await request('/api/clock-in',{method:'POST',body:{quest:'Prepare bid',description:'Pricing materials',started_at:1}});
+ assert.equal(begin.status,201);
+ let entry=(await request('/api/dashboard')).body.timeEntries[0];
+ assert.ok(entry.started_at>1);
+ assert.equal((await request('/api/clock-in',{method:'POST',body:{quest:'Other',description:'Work'}})).status,409);
+ assert.equal((await request('/api/clock-out',{user:'bob',method:'POST',body:{id:entry.id}})).status,409);
+ assert.equal((await request('/api/clock-out',{method:'POST',body:{id:entry.id,ended_at:999}})).status,200);
+ entry=(await request('/api/dashboard')).body.timeEntries[0];
+ assert.ok(entry.ended_at>999);
+ const correction={entry_id:entry.id,started_at:entry.started_at-3600,ended_at:entry.ended_at,reason:'Started an hour before checking in'};
+ assert.equal((await request('/api/time-requests',{user:'bob',method:'POST',body:correction})).status,400);
+ assert.equal((await request('/api/time-requests',{method:'POST',body:correction})).status,201);
+ assert.equal((await request('/api/dashboard')).body.timeEntries[0].started_at,entry.started_at);
+ assert.equal((await request('/api/time-requests')).status,403);
+ const pending=(await request('/api/time-requests',{user:'admin'})).body.requests[0];
+ assert.equal((await request(`/api/time-requests/${pending.id}`,{method:'PATCH',body:{status:'approved'}})).status,403);
+ assert.equal((await request(`/api/time-requests/${pending.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}})).status,200);
+ assert.equal((await request('/api/dashboard')).body.timeEntries[0].started_at,correction.started_at);
+ assert.equal((await request(`/api/time-requests/${pending.id}`,{user:'admin',method:'PATCH',body:{status:'rejected'}})).status,409);
+ assert.equal(DB.db.prepare('SELECT original_start FROM time_requests').get().original_start,entry.started_at);
+ assert.equal((await request('/api/activities',{method:'POST',body:{metric:'prep'}})).status,400);
 });

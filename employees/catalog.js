@@ -1,9 +1,8 @@
 export const metrics = [
   {id:"applied",title:"Bids submitted",label:"bids",color:"#cdeb8c",step:1,goals:[1,3,5,10,25,50],xp:10},
-  {id:"prep",title:"Bid preparation hours",label:"hours",color:"#a4d8af",step:0.25,inputStep:0.25,goals:[1,5,10,25,50,100],xp:2},
+  {id:"prep",title:"Tracked work hours",label:"hours",color:"#a4d8af",step:0.25,inputStep:0.25,goals:[1,5,10,25,50,100],xp:2},
   {id:"awarded",title:"Contracts won",label:"wins",color:"#f0c489",step:1,goals:[1,2,5,10,20,35],xp:30},
   {id:"delivered",title:"Contracts completed",label:"completed",color:"#9dd1c4",step:1,goals:[1,2,5,10,20,35],xp:25},
-  {id:"buyers",title:"Repeat buyers",label:"repeat buyers",color:"#c4aff3",step:1,goals:[1,2,3,5,10,20],xp:25},
   {id:"employees",title:"Team size",label:"employees",color:"#e2af9f",step:1,goals:[1,2,3,5,10,20],xp:20},
   {id:"skills",title:"Credentials earned",label:"credentials",color:"#abd4e7",step:1,goals:[1,2,3,5,8,12],xp:15},
   {id:"revenue",title:"Contract revenue",label:"revenue",color:"#a5cf8d",step:1000,money:true,goals:[1000,5000,25000,100000,250000,1000000],xp:1},
