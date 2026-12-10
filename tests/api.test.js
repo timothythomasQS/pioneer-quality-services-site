@@ -6,7 +6,7 @@ import {onRequest,hashToken} from '../lib/api.js';
 import {generateKeyPair, exportJWK, SignJWT} from 'jose';
 const origin='https://www.pioneerqualityservicesllc.com';
 class D1 {
- constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_employee_hub.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_time_tracking.sql',import.meta.url),'utf8'));}
+ constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_employee_hub.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_time_tracking.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0003_task_approvals.sql',import.meta.url),'utf8'));}
  prepare(sql){
   const db=this.db;
   const statement=(args=[])=>({
@@ -51,7 +51,7 @@ test('employees can see aggregate totals but cannot read other employee records'
  const {request}=await fixture();
  assert.equal((await request('/api/bids',{user:'bob',method:'POST',body:bid({name:'Private Bob bid'})})).status,201);
  const result=await request('/api/dashboard');
- assert.equal(result.status,200);assert.equal(result.body.company.applied,1);assert.equal(result.body.personal.applied,0);assert.deepEqual(result.body.bids,[]);
+ assert.equal(result.status,200);assert.equal(result.body.company.applied,0);assert.equal(result.body.personal.applied,0);assert.deepEqual(result.body.bids,[]);
  assert.equal((await request('/api/dashboard?employee=bob')).status,403);
  assert.equal((await request('/api/employees')).status,403);
  assert.equal((await request('/api/dashboard?employee=bob',{user:'admin'})).body.bids[0].name,'Private Bob bid');
@@ -68,11 +68,12 @@ test('bid details are required, dates are validated, and retry does not double-c
  const record=bid();
  assert.equal((await request('/api/bids',{method:'POST',body:record})).status,201);
  assert.equal((await request('/api/bids',{method:'POST',body:record})).status,200);
- assert.equal((await request('/api/dashboard')).body.personal.applied,1);
+ assert.equal((await request('/api/dashboard')).body.personal.applied,0);
  assert.equal((await request('/api/bids',{user:'bob',method:'POST',body:record})).status,409);
 });
 test('stage transitions retain attribution and cannot be changed by another employee',async()=>{
  const {request}=await fixture(),record=bid();await request('/api/bids',{method:'POST',body:record});
+ await request(`/api/bid-approvals/${record.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
  const update={status:'completed',note:'Work finished',next_step:'Send invoice'};
  assert.equal((await request(`/api/bids/${record.id}`,{method:'PATCH',body:update})).status,400);
  assert.equal((await request(`/api/bids/${record.id}`,{user:'bob',method:'PATCH',body:{...update,status:'won'}})).status,403);
@@ -184,4 +185,25 @@ test('server clocks resist manual edits and corrections require admin review',as
  assert.equal((await request(`/api/time-requests/${pending.id}`,{user:'admin',method:'PATCH',body:{status:'rejected'}})).status,409);
  assert.equal(DB.db.prepare('SELECT original_start FROM time_requests').get().original_start,entry.started_at);
  assert.equal((await request('/api/activities',{method:'POST',body:{metric:'prep'}})).status,400);
+});
+
+test('bids need admin approval before counting or stage updates; tasks stay personal',async()=>{
+ const {request}=await fixture(),record=bid();
+ await request('/api/bids',{method:'POST',body:record});
+ assert.equal((await request('/api/dashboard')).body.bids[0].approval_status,'pending');
+ assert.equal((await request('/api/dashboard')).body.company.applied,0);
+ assert.equal((await request('/api/approvals')).status,403);
+ assert.equal((await request(`/api/bid-approvals/${record.id}`,{method:'PATCH',body:{status:'approved'}})).status,403);
+ assert.equal((await request(`/api/bids/${record.id}`,{method:'PATCH',body:{status:'won'}})).status,409);
+ assert.equal((await request('/api/approvals',{user:'admin'})).body.bids.length,1);
+ assert.equal((await request(`/api/bid-approvals/${record.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}})).status,200);
+ assert.equal((await request('/api/dashboard')).body.company.applied,1);
+ assert.equal((await request(`/api/bid-approvals/${record.id}`,{user:'admin',method:'PATCH',body:{status:'rejected',note:'Duplicate'}})).status,409);
+ const rejected=bid();await request('/api/bids',{method:'POST',body:rejected});
+ assert.equal((await request(`/api/bid-approvals/${rejected.id}`,{user:'admin',method:'PATCH',body:{status:'rejected',note:'Missing scope'}})).status,200);
+ assert.equal((await request('/api/dashboard')).body.company.applied,1);
+ const task={id:crypto.randomUUID(),title:'Site visit',task_type:'Site visit',description:'Measured floors',next_step:'Prepare estimate'};
+ assert.equal((await request('/api/tasks',{method:'POST',body:task})).status,201);
+ assert.equal((await request('/api/dashboard')).body.tasks.length,1);
+ assert.equal((await request('/api/dashboard',{user:'bob'})).body.tasks.length,0);
 });

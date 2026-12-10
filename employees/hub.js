@@ -26,7 +26,7 @@ function signedOut() {
   data=null;selectedEmployee='';currentView='company';loadVersion++;
   $('workspace').hidden=true;$('signout').hidden=true;$('signin').hidden=false;$('identity').textContent='';
   for(const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  for(const id of ['bids','activities','goals','redemptions','employees','invitations','time-entries','time-requests','time-approvals','active-clock','personal-tracks','company-tracks','company-summary','personal-summary']) $(id).replaceChildren();
+  for(const id of ['bids','activities','goals','redemptions','employees','invitations','time-entries','time-requests','time-approvals','active-clock','tasks','bid-approvals','reward-approvals','personal-tracks','company-tracks','company-summary','personal-summary']) $(id).replaceChildren();
   $('notes').value='';
 }
 function stat(label,value) { return `<div class="stat"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`; }
@@ -53,7 +53,7 @@ function render() {
   $('personal-eyebrow').textContent=own?'YOUR CONTRIBUTION':'EMPLOYEE DETAIL · ADMIN VIEW';
   $('personal-subtitle').textContent=data.profile.email;
   $('personal-summary').innerHTML=summary(data.personal,true);$('personal-tracks').innerHTML=tracks(data.personal,true);
-  $('bids').innerHTML=data.bids.map(b=>`<article class="record"><div class="record-header"><div><h3>${esc(b.name)}</h3><span class="muted">${esc(b.client)} · ${esc(b.work_type)}</span></div><span class="badge ${['won','completed'].includes(b.status)?'good':''}">${stageNames[b.status]}</span></div><p>${esc(b.description)}</p><div class="record-meta"><span>Submitted ${day(b.submitted_date)}</span><span>Expected award ${day(b.award_date)}</span>${b.amount==null?'':`<span>Bid value ${dollars.format(b.amount)}</span>`}</div><div class="next-step"><strong>Next step</strong><p>${esc(b.next_step)}</p>${b.next_step_date?`<span class="muted">Follow up ${day(b.next_step_date)}</span>`:''}</div><button class="quiet" data-update="${esc(b.id)}">Record stage update</button>${renderHistory(b.id)}</article>`).join('')||empty('No bids recorded yet. Submit your first bid to start the pipeline.');
+  $('bids').innerHTML=data.bids.map(b=>`<article class="record"><div class="record-header"><div><h3>${esc(b.name)}</h3><span class="muted">${esc(b.client)} · ${esc(b.work_type)}</span></div><span class="badge ${['won','completed'].includes(b.status)?'good':''}">${esc(b.approval_status==='pending'?'Awaiting admin approval':b.approval_status==='rejected'?'Rejected':stageNames[b.status])}</span></div><p>${esc(b.description)}</p><div class="record-meta"><span>Submitted ${day(b.submitted_date)}</span><span>Expected award ${day(b.award_date)}</span>${b.amount==null?'':`<span>Bid value ${dollars.format(b.amount)}</span>`}</div><div class="next-step"><strong>Next step</strong><p>${esc(b.next_step)}</p>${b.next_step_date?`<span class="muted">Follow up ${day(b.next_step_date)}</span>`:''}</div>${b.approval_status==='approved'?`<button class="quiet" data-update="${esc(b.id)}">Record stage update</button>`:''}${b.review_note?`<p>Admin review: ${esc(b.review_note)}</p>`:''}${renderHistory(b.id)}</article>`).join('')||empty('No bids recorded yet. Submit your first bid to start the pipeline.');
   $('activities').innerHTML=data.activities.filter(a=>metrics.some(m=>m.id===a.metric)).map(a=>`<article class="record"><div class="record-header"><div><h3>${esc(a.title)}</h3><span class="muted">${esc(metrics.find(m=>m.id===a.metric)?.title)} · ${day(a.activity_date)}</span></div><span class="badge">${esc(fmt(metrics.find(m=>m.id===a.metric),a.amount))}</span></div><p>${esc(a.description)}</p></article>`).join('')||empty('Credentials, revenue, and profit will appear here.');
   $('goals').innerHTML=data.goals.map(g=>`<label class="goal ${g.done?'completed':''}"><input type="checkbox" data-goal="${esc(g.id)}" ${g.done?'checked':''} ${own?'':'disabled'}><span><strong>${esc(g.title)}</strong><span class="muted"><br>${esc(g.next_step)}${g.due_date?`<br>Due ${day(g.due_date)}`:''}</span></span></label>`).join('')||empty('Set a clear goal and its next step.');
   $('notes').value=data.notes;$('notes').readOnly=!own;$('save-notes').hidden=!own;$('new-goal').hidden=!own;
@@ -61,7 +61,8 @@ function render() {
   const rank=titleRanks.filter(([threshold])=>data.earnedPoints>=threshold).at(-1)[1];
   $('wallet').textContent=`${rank} · ${number.format(balance)} SP available`;
   $('shop').innerHTML=shopItems.map(item=>`<article class="track"><h3>${esc(item.name)}</h3><p class="muted">Up to ${dollars.format(item.cost)}</p><span class="shop-price">${item.points} SP</span><div class="shop-actions"><button class="quiet" data-redeem="${item.id}" ${!own||data.earnedPoints<100||balance<item.points?'disabled':''}>Request reward</button></div></article>`).join('');
-  $('redemptions').innerHTML=data.redemptions.map(r=>`<article class="record"><div class="record-header"><div><h3>${esc(shopItems.find(i=>i.id===r.item_id)?.name)}</h3><span class="muted">${r.points} SP · ${day(r.created_at)} · ${esc(r.status)}</span></div>${data.user.role==='admin'&&r.status==='requested'?`<button class="quiet" data-fulfill="${esc(r.id)}">Mark fulfilled</button>`:''}</div></article>`).join('')||empty('No reward requests yet.');
+  $('redemptions').innerHTML=data.redemptions.map(r=>`<article class="record"><div class="record-header"><div><h3>${esc(shopItems.find(i=>i.id===r.item_id)?.name)}</h3><span class="muted">${r.points} SP · ${day(r.created_at)} · ${esc(r.status)}</span></div></div></article>`).join('')||empty('No reward requests yet.');
+  $('tasks').innerHTML=(data.tasks||[]).map(t=>`<article class="record"><h3>${esc(t.title)}</h3><span class="badge">${esc(t.task_type)}</span><p>${esc(t.description)}</p><p>Next step: ${esc(t.next_step)}</p></article>`).join('')||empty('No tasks submitted yet.');
   renderTime();
   showView(currentView);
 }
@@ -72,9 +73,14 @@ function renderHistory(id) {
 function showView(view) {
   if(view==='employees'&&data?.user.role!=='admin') view='company';
   currentView=view;
+  const admin=view==='employees';
+  $('work-clock').hidden=admin;$('new-bid').hidden=admin;
+  if(admin&&selectedEmployee)$('admin-detail').append($('personal-view'));
+  else $('workspace').insertBefore($('personal-view'),$('employees-view'));
   for(const [id,section] of [['company','company-view'],['mine','personal-view'],['employees','employees-view']]) {
     const active=id===view;$(section).hidden=!active;$(`tab-${id}`).setAttribute('aria-selected',String(active));$(`tab-${id}`).tabIndex=active?0:-1;
   }
+  if(admin&&selectedEmployee)$('personal-view').hidden=false;
 }
 async function refresh(employee=selectedEmployee) {
   const version=++loadVersion;
@@ -85,6 +91,9 @@ async function refresh(employee=selectedEmployee) {
 async function loadEmployees() {
   const result=await api('employees');
   const approvals=await api('time-requests');
+  const queue=await api('approvals');
+  $('bid-approvals').innerHTML=queue.bids.map(b=>`<article class="record"><h3>${esc(b.name)}</h3><p>${esc(b.employee_name)} · ${esc(b.client)} · ${esc(b.work_type)}</p><p>${esc(b.description)}</p><p>Submitted ${day(b.submitted_date)} · Expected award ${day(b.award_date)}${b.amount==null?'':` · ${dollars.format(b.amount)}`}</p><p>Next step: ${esc(b.next_step)}</p><button class="primary" data-review-bid="${esc(b.id)}">Review bid</button></article>`).join('')||empty('No bids awaiting approval.');
+  $('reward-approvals').innerHTML=queue.rewards.map(r=>`<article class="record"><h3>${esc(r.employee_name)} · ${esc(shopItems.find(i=>i.id===r.item_id)?.name)}</h3><p>${r.points} SP</p><button class="quiet" data-admin-fulfill="${esc(r.id)}">Mark fulfilled</button></article>`).join('')||empty('No reward requests.');
   $('time-approvals').innerHTML=approvals.requests.map(r=>requestCard(r,true)).join('')||empty('No time corrections awaiting approval.');
   if(!data || data.user.role!=='admin')return;
   $('employees').innerHTML=result.employees.map(p=>`<article class="track employee-card"><div class="track-top"><h3>${esc(p.name)}</h3><span class="badge">${esc(p.role)}</span></div><p class="muted">${esc(p.email)}</p><div class="record-meta"><span>${p.counters.applied} bids</span><span>${p.counters.awarded} wins</span><span>${pointsFor(p.counters)} SP</span></div><button class="quiet" data-employee="${esc(p.id)}">View progress</button></article>`).join('');
@@ -93,7 +102,7 @@ async function loadEmployees() {
 async function action(task) { try {await task();} catch(e) {message(e.message,true);} }
 for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>action(async()=>{
   message();const view=button.dataset.view;
-  if(view==='mine'&&selectedEmployee){$('personal-view').hidden=true;await refresh('');}
+  if(view!=='employees'&&selectedEmployee){$('personal-view').hidden=true;await refresh('');}
   if(view==='employees')await loadEmployees();
   showView(view);
 }));
@@ -109,8 +118,8 @@ function openForm(id) {
   dialog.showModal();return form;
 }
 for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',()=>button.closest('dialog').close());
-$('new-bid').addEventListener('click',()=>{openForm('bid-dialog').elements.submitted_date.value=today();});
-$('new-activity').addEventListener('click',()=>{openForm('activity-dialog').elements.activity_date.value=today();activityAmount();});
+$('new-bid').addEventListener('click',()=>{openForm('task-dialog');taskType();});
+$('new-activity')?.addEventListener('click',()=>{openForm('activity-dialog').elements.activity_date.value=today();activityAmount();});
 $('new-goal').addEventListener('click',()=>openForm('goal-dialog'));
 $('invite').addEventListener('click',()=>openForm('invite-dialog'));
 function activityAmount(){
@@ -133,8 +142,11 @@ function bindForm(id,path,transform=values=>values,method='POST') {
       if(id==='invite-form')await loadEmployees();
       else {
         // New work always belongs to the signed-in person, even while an admin views another employee.
-        const employee=id==='update-form'?selectedEmployee:'';
-        currentView='mine';await refresh(employee);
+        const adminAction=id==='approval-form'||(id==='update-form'&&currentView==='employees');
+        const employee=adminAction?selectedEmployee:'';
+        currentView=adminAction?'employees':'mine';
+        if(adminAction)await loadEmployees();
+        await refresh(employee);
       }
     }catch(e){if(form.closest('dialog').open)error.textContent=e.message;else message(`Saved, but the view could not refresh: ${e.message}`,true);}
     finally{delete form.dataset.busy;buttons.forEach(b=>b.disabled=false);}
@@ -152,7 +164,7 @@ $('bids').addEventListener('click',event=>{
 });
 $('employees').addEventListener('click',event=>{
   const button=event.target.closest('[data-employee]');if(!button)return;
-  action(async()=>{await refresh(button.dataset.employee);showView('mine');$('personal-title').scrollIntoView({block:'start'});});
+  action(async()=>{await refresh(button.dataset.employee);showView('employees');$('personal-title').scrollIntoView({block:'start'});});
 });
 $('goals').addEventListener('change',event=>{
   const checkbox=event.target.closest('[data-goal]');if(!checkbox)return;
@@ -204,16 +216,23 @@ function requestCard(r,review=false){return `<article class="record"><h3>${esc(r
 function renderTime(){
  clockOffset=data.serverNow*1000-Date.now();
  const own=data.profile.id===data.user.id, entries=data.timeEntries||[], active=data.activeClock;
- $('clock-start').hidden=Boolean(active);
- $('active-clock').innerHTML=active?`<h3>${esc(active.quest)}</h3><p>${esc(active.description)}</p><strong id="elapsed-clock" data-start="${active.started_at}"></strong><p>Checked in ${esc(stamp(active.started_at))}</p><button class="primary" data-clock-out="${esc(active.id)}">Check out / Stop timer</button>`:empty(own?'Not clocked in. Start a quest to track your work.':'Open My progress to see your running clock.');
+ $('inline-clock-form').hidden=Boolean(active);
+ $('active-clock').innerHTML=active?`<h3>${esc(active.quest)}</h3><p>${esc(active.description)}</p><strong id="elapsed-clock" data-start="${active.started_at}"></strong><p>Checked in ${esc(stamp(active.started_at))}</p><button class="primary" data-clock-out="${esc(active.id)}">Clock out</button>`:empty(own?'Not clocked in. Start a quest to track your work.':'Open My progress to see your running clock.');
  $('time-entries').innerHTML=entries.map(t=>`<article class="record"><h3>${esc(t.quest)}</h3><p>${esc(t.description)}</p><p>${esc(stamp(t.started_at))} → ${t.ended_at===null?'In progress':esc(stamp(t.ended_at))}</p><strong>${t.ended_at===null?'Timer running':duration(t.ended_at-t.started_at)}</strong>${own&&t.ended_at!==null?`<p><button class="quiet" data-correct="${esc(t.id)}">Request time correction</button></p>`:''}</article>`).join('')||empty('No quests tracked yet.');
  $('time-requests').innerHTML=(data.timeRequests||[]).map(r=>requestCard(r)).join('')||empty('No time correction requests.');
  tickClock();
 }
 function tickClock(){const clock=$('elapsed-clock');if(clock&&data)clock.textContent=duration((Date.now()+clockOffset)/1000-Number(clock.dataset.start));}
 window.setInterval(tickClock,1000);
-$('clock-start').addEventListener('click',()=>openForm('clock-dialog'));
+$('inline-clock-form').addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget,button=$('clock-start');if(button.disabled)return;button.disabled=true;form.querySelector('.form-error').textContent='';(async()=>{try{const description=$('work-description').value.trim();await post('clock-in',{quest:description,description});form.reset();await refresh('');}catch(e){form.querySelector('.form-error').textContent=e.message;}finally{button.disabled=false;}})();});
 bindForm('clock-form','clock-in');
+bindForm('task-form','tasks',v=>({...v,id:$('task-form').dataset.id}));
+bindForm('approval-form',form=>`bid-approvals/${form.dataset.bid}`,v=>v,'PATCH');
+function taskType(){const bid=$('task-type').value==='bid';$('general-task-fields').hidden=bid;for(const field of $('general-task-fields').querySelectorAll('input,textarea'))field.disabled=bid;$('submit-task').textContent=bid?'Continue to bid details':'Submit task';}
+$('task-type').addEventListener('change',taskType);
+$('task-form').addEventListener('submit',event=>{if($('task-type').value!=='bid')return;event.preventDefault();event.stopImmediatePropagation();$('task-dialog').close();openForm('bid-dialog').elements.submitted_date.value=today();},true);
+$('bid-approvals').addEventListener('click',event=>{const button=event.target.closest('[data-review-bid]');if(button)openForm('approval-dialog').dataset.bid=button.dataset.reviewBid;});
+$('reward-approvals').addEventListener('click',event=>{const button=event.target.closest('[data-admin-fulfill]');if(!button)return;action(async()=>{button.disabled=true;try{await post(`redemptions/${button.dataset.adminFulfill}`,{},'PATCH');await loadEmployees();await refresh();}finally{button.disabled=false;}});});
 $('active-clock').addEventListener('click',event=>{const button=event.target.closest('[data-clock-out]');if(!button)return;action(async()=>{button.disabled=true;try{await post('clock-out',{id:button.dataset.clockOut});await refresh('');}finally{button.disabled=false;}});});
 const localTime=value=>{const d=new Date(value*1000);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,19);};
 $('time-entries').addEventListener('click',event=>{const button=event.target.closest('[data-correct]');if(!button)return;const entry=data.timeEntries.find(t=>t.id===button.dataset.correct),form=openForm('time-dialog');form.dataset.entry=entry.id;form.elements.started_at.value=localTime(entry.started_at);form.elements.ended_at.value=localTime(entry.ended_at);});

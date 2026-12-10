@@ -21,6 +21,7 @@ async function fixture(role='employee'){
   let body={ok:true};
   if(url==='/api/config')body={ready:true,googleClientId:'test.apps.googleusercontent.com'};
   else if(url.startsWith('/api/dashboard'))body=url.includes('employee=bob')?{...data,profile:{id:'bob',name:'Bob',email:'bob@example.com',role:'employee'}}:data;
+  else if(url==='/api/approvals')body={bids:[],rewards:[]};
   else if(url==='/api/time-requests')body={requests:[]};
   else if(url==='/api/employees')body={employees:[{...person,counters:counts},{id:'bob',name:'Bob',email:'bob@example.com',role:'employee',counters:counts}],invitations:[]};
   return new Response(JSON.stringify(body),{status:200,headers:{'Content-Type':'application/json'}});
@@ -43,7 +44,7 @@ test('employee UI shows Company and My progress without selectable Tim/Brother i
 });
 test('bid form sends required details and idempotency ID without a user-controlled owner',async()=>{
  const {$,window,calls,dom}=await fixture();
- $('new-bid').click();assert.equal($('bid-dialog').open,true);
+ $('new-bid').click();assert.equal($('task-dialog').open,true);$('task-type').value='bid';$('task-type').dispatchEvent(new window.Event('change'));$('task-form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));assert.equal($('bid-dialog').open,true);
  const form=$('bid-form');
  for(const [key,value] of Object.entries({name:'Office contract',client:'Office LLC',work_type:'Commercial cleaning',description:'Clean common areas',submitted_date:'2026-12-10',award_date:'2026-12-20',next_step:'Call purchasing',next_step_date:'2026-12-21',amount:'2500.50'}))form.elements[key].value=value;
  form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await pause();await pause();
@@ -60,7 +61,7 @@ test('admins can open employee details and return to their own progress',async()
  $('tab-employees').click();await pause();
  assert.equal($('employees-view').hidden,false);
  dom.window.document.querySelector('[data-employee="bob"]').click();await pause();
- assert.equal($('personal-title').textContent,'Bob’s progress');assert.equal($('notes').readOnly,true);assert.equal($('save-notes').hidden,true);
+ assert.equal($('personal-title').textContent,'Bob’s progress');assert.equal($('personal-view').parentElement.id,'admin-detail');assert.equal($('employees-view').hidden,false);assert.equal($('notes').readOnly,true);assert.equal($('save-notes').hidden,true);
  $('tab-mine').click();await pause();
  assert.equal($('personal-title').textContent,'My progress');assert.equal($('notes').readOnly,false);
  dom.window.close();
@@ -79,12 +80,11 @@ test('submitted text is rendered as text and sign-out clears employee records',a
 });
 test('check-in collects work details without manual time controls',async()=>{
  const {$,window,calls,dom}=await fixture();
- $('clock-start').click();assert.equal($('clock-dialog').open,true);
- const form=$('clock-form');form.elements.quest.value='Prepare proposal';form.elements.description.value='Review scope and pricing';
+ const form=$('inline-clock-form');$('work-description').value='Review scope and pricing';
  assert.equal(form.querySelector('input[type=datetime-local]'),null);
  form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await pause();await pause();
  const payload=JSON.parse(calls.find(c=>c.url==='/api/clock-in').options.body);
- assert.deepEqual(payload,{quest:'Prepare proposal',description:'Review scope and pricing'});
+ assert.deepEqual(payload,{quest:'Review scope and pricing',description:'Review scope and pricing'});
  assert.equal($('clock-dialog').open,false);
  dom.window.close();
 });
