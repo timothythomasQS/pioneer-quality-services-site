@@ -271,7 +271,17 @@ async function renderAdminLists(){
  const result=await api('lists');data.options=result.options;renderOptions();
  $('list-options').innerHTML=result.options.map((o,index)=>`<article class="record"><strong>${esc(o.label)}</strong><p>${o.list_name==='task_types'?'Task types':'Bid work types'} · ${o.active?'Available':'Retired'}</p><button class="quiet" data-list-index="${index}">Edit</button></article>`).join('');
 }
-function auditCard(entry){let details;try{details=JSON.stringify(JSON.parse(entry.details),null,2);}catch{details=entry.details;}return `<article class="record"><h3>${esc(entry.actor_name)} · ${esc(entry.action)}</h3><p>${esc(new Date(entry.created_at.replace(' ','T')+'Z').toLocaleString())} · ${esc(entry.outcome)}</p><details><summary>Requested changes</summary><p>${esc(details)}</p></details></article>`;}
+function auditAction(action){
+ const [method,path]=action.split(' '),area=path?.split('/')[2];
+ const names={employees:'employee directory',approvals:'bid and reward approvals','work-reviews':'work review','time-requests':'time correction',lists:'task and work types',settings:'hub settings','employee-role':'employee role',invitations:'employee invitation','bid-approvals':'bid review','bid-details':'bid details','task-details':'task details','goal-definitions':'goal definition',bids:'bid',tasks:'task',goals:'goal',notes:'work notes',redemptions:'reward','clock-in':'clock-in','clock-out':'clock-out',dashboard:'employee progress',logout:'sign-out',activities:'activity'};
+ return `${method==='GET'?'Viewed':method==='PATCH'?'Updated':'Recorded'} ${names[area]||'admin action'}`;
+}
+function auditCard(entry){
+ let values;try{values=JSON.parse(entry.details);}catch{values={details:entry.details};}
+ const labels={record_name:'Work / record',employee_name:'Employee',previous_role:'Previous role',list_name:'List',user_id:'Employee reference',active:'Available',status:'Decision',note:'Review note',label:'Option label',value:'Option reference',section:'Area'};
+ const details=Object.entries(values).map(([key,value])=>`<p><strong>${esc(labels[key]||key.replaceAll('_',' '))}:</strong> ${esc(typeof value==='object'?JSON.stringify(value):value)}</p>`).join('');
+ return `<article class="record"><h3>${esc(entry.actor_name)} · ${esc(auditAction(entry.action))}</h3><p>${esc(new Date(entry.created_at.replace(' ','T')+'Z').toLocaleString())} · ${esc(entry.outcome)}</p>${details?`<details><summary>Action details</summary>${details}</details>`:''}</article>`;
+}
 async function loadAudit(older=false){const result=await api(`admin-audit${older&&auditCursor?`?before=${auditCursor}`:''}`);if(!older)$('admin-audit').replaceChildren();$('admin-audit').insertAdjacentHTML('beforeend',result.entries.map(auditCard).join('')||(!older?empty('No admin actions recorded yet.'):''));auditCursor=result.entries.at(-1)?.id;$('audit-more').hidden=result.entries.length<50;}
 $('audit-more').addEventListener('click',()=>action(()=>loadAudit(true)));
 $('add-list-option').addEventListener('click',()=>{const form=openForm('list-dialog');delete form.dataset.value;form.elements.list_name.disabled=false;});
