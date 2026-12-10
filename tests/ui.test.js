@@ -1,0 +1,78 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+import {metrics} from '../employees/catalog.js';
+const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
+async function fixture(role='employee'){
+ const dom=new JSDOM(readFileSync(new URL('../employees/index.html',import.meta.url),'utf8'),{url:'https://www.pioneerqualityservicesllc.com/employees/'});
+ const {window}=dom;
+ globalThis.window=window;globalThis.document=window.document;globalThis.localStorage=window.localStorage;globalThis.FormData=window.FormData;
+ window.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
+ window.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
+ window.HTMLElement.prototype.scrollIntoView=function(){};
+ window.google={accounts:{id:{initialize(){},renderButton(){}}}};
+ const person={id:'alice',name:'Alice Example',email:'alice@example.com',role};
+ const counts=Object.fromEntries(metrics.map(m=>[m.id,0]));counts.employees=2;
+ const data={user:person,profile:person,company:counts,personal:counts,bids:[],updates:[],activities:[],goals:[],notes:'',redemptions:[],earnedPoints:0};
+ const calls=[];
+ globalThis.fetch=async(url,options={})=>{
+  calls.push({url,options});
+  let body={ok:true};
+  if(url==='/api/config')body={ready:true,googleClientId:'test.apps.googleusercontent.com'};
+  else if(url.startsWith('/api/dashboard'))body=url.includes('employee=bob')?{...data,profile:{id:'bob',name:'Bob',email:'bob@example.com',role:'employee'}}:data;
+  else if(url==='/api/employees')body={employees:[{...person,counters:counts},{id:'bob',name:'Bob',email:'bob@example.com',role:'employee',counters:counts}],invitations:[]};
+  return new Response(JSON.stringify(body),{status:200,headers:{'Content-Type':'application/json'}});
+ };
+ await import(`../employees/hub.js?test=${crypto.randomUUID()}`);
+ await pause();await pause();
+ return {dom,window,data,calls,$:id=>window.document.getElementById(id)};
+}
+test('employee UI shows Company and My progress without selectable Tim/Brother identities',async()=>{
+ const {$,dom}=await fixture();
+ assert.equal($('workspace').hidden,false);assert.equal($('signin').hidden,true);
+ assert.equal($('tab-employees').hidden,true);
+ assert.equal($('company-view').hidden,false);
+ $('tab-mine').click();await pause();
+ assert.equal($('personal-view').hidden,false);assert.equal($('company-view').hidden,true);
+ assert.equal($('tab-mine').getAttribute('aria-selected'),'true');
+ assert.equal($('personal-title').textContent,'My progress');
+ assert.equal(dom.window.document.querySelector('[data-profile]'),null);
+ dom.window.close();
+});
+test('bid form sends required details and idempotency ID without a user-controlled owner',async()=>{
+ const {$,window,calls,dom}=await fixture();
+ $('new-bid').click();assert.equal($('bid-dialog').open,true);
+ const form=$('bid-form');
+ for(const [key,value] of Object.entries({name:'Office contract',client:'Office LLC',work_type:'Commercial cleaning',description:'Clean common areas',submitted_date:'2026-12-10',award_date:'2026-12-20',next_step:'Call purchasing',next_step_date:'2026-12-21',amount:'2500.50'}))form.elements[key].value=value;
+ form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await pause();await pause();
+ const submission=calls.find(c=>c.url==='/api/bids');assert.ok(submission);
+ const payload=JSON.parse(submission.options.body);
+ assert.equal(payload.name,'Office contract');assert.equal(payload.amount,2500.5);assert.equal(payload.next_step,'Call purchasing');
+ assert.match(payload.id,/^[a-f0-9-]{36}$/);assert.equal(payload.user_id,undefined);
+ assert.equal($('bid-dialog').open,false);assert.equal($('personal-view').hidden,false);
+ dom.window.close();
+});
+test('admins can open employee details and return to their own progress',async()=>{
+ const {$,dom}=await fixture('admin');
+ assert.equal($('tab-employees').hidden,false);
+ $('tab-employees').click();await pause();
+ assert.equal($('employees-view').hidden,false);
+ dom.window.document.querySelector('[data-employee="bob"]').click();await pause();
+ assert.equal($('personal-title').textContent,'Bob’s progress');assert.equal($('notes').readOnly,true);assert.equal($('save-notes').hidden,true);
+ $('tab-mine').click();await pause();
+ assert.equal($('personal-title').textContent,'My progress');assert.equal($('notes').readOnly,false);
+ dom.window.close();
+});
+test('submitted text is rendered as text and sign-out clears employee records',async()=>{
+ const {$,dom,data}=await fixture();
+ data.bids=[{id:crypto.randomUUID(),name:'<img src=x onerror=alert(1)>',client:'<script>alert(1)</script>',work_type:'Other',description:'<b>Not markup</b>',submitted_date:'2026-12-10',award_date:'2026-12-20',next_step:'Call',status:'submitted'}];
+ // Saving notes does not reload records, so use the ordinary mutation-and-refresh path.
+ $('new-goal').click();const form=$('goal-form');form.elements.title.value='Goal';form.elements.next_step.value='Call';
+ form.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));await pause();await pause();
+ assert.equal($('bids').querySelector('img'),null);assert.equal($('bids').querySelector('script'),null);
+ assert.ok($('bids').textContent.includes('<img src=x onerror=alert(1)>'));
+ $('signout').click();await pause();
+ assert.equal($('workspace').hidden,true);assert.equal($('signin').hidden,false);assert.equal($('bids').textContent,'');
+ dom.window.close();
+});

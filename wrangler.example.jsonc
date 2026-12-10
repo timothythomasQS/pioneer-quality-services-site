@@ -1,0 +1,13 @@
+// Copy to wrangler.jsonc for local development and fill in the D1 database ID.
+// Production bindings and environment variables are configured in Cloudflare Pages.
+{
+  "name": "pioneer-quality-services-site",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-10",
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "pioneer-employee-hub",
+    "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+    "migrations_dir": "migrations"
+  }]
+}
