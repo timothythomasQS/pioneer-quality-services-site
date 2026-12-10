@@ -6,7 +6,7 @@ import {onRequest,hashToken} from '../lib/api.js';
 import {generateKeyPair, exportJWK, SignJWT} from 'jose';
 const origin='https://www.pioneerqualityservicesllc.com';
 class D1 {
- constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_employee_hub.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_time_tracking.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0003_task_approvals.sql',import.meta.url),'utf8'));}
+ constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_employee_hub.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_time_tracking.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0003_task_approvals.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0004_governance.sql',import.meta.url),'utf8'));}
  prepare(sql){
   const db=this.db;
   const statement=(args=[])=>({
@@ -78,16 +78,22 @@ test('stage transitions retain attribution and cannot be changed by another empl
  assert.equal((await request(`/api/bids/${record.id}`,{method:'PATCH',body:update})).status,400);
  assert.equal((await request(`/api/bids/${record.id}`,{user:'bob',method:'PATCH',body:{...update,status:'won'}})).status,403);
  assert.equal((await request(`/api/bids/${record.id}`,{method:'PATCH',body:{...update,status:'won'}})).status,200);
- assert.equal((await request(`/api/bids/${record.id}`,{user:'admin',method:'PATCH',body:update})).status,200);
+ let review=(await request('/api/work-reviews',{user:'admin'})).body.reviews[0];
+ await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
+ assert.equal((await request(`/api/bids/${record.id}`,{method:'PATCH',body:update})).status,200);
+ review=(await request('/api/work-reviews',{user:'admin'})).body.reviews[0];
+ await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
  const result=(await request('/api/dashboard')).body;
  assert.equal(result.personal.applied,1);assert.equal(result.personal.awarded,1);assert.equal(result.personal.delivered,1);
- assert.equal(result.updates.length,2);assert.ok(result.updates.some(u=>u.actor_name==='admin'));
+ assert.equal(result.updates.length,2);assert.ok(result.updates.every(u=>u.actor_name==='alice'));
 });
 test('activity records credit only their authenticated owner and require supporting details',async()=>{
  const {request}=await fixture();
  const activity={id:crypto.randomUUID(),metric:'skills',title:'Estimate',description:'Site walk and pricing',amount:1,activity_date:'2026-12-10',user_id:'bob'};
  assert.equal((await request('/api/activities',{method:'POST',body:activity})).status,201);
  assert.equal((await request('/api/activities',{method:'POST',body:activity})).status,200);
+ const review=(await request('/api/work-reviews',{user:'admin'})).body.reviews[0];
+ await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
  const result=(await request('/api/dashboard')).body;
  assert.equal(result.personal.skills,1);assert.equal(result.company.skills,1);
  assert.equal((await request('/api/dashboard',{user:'bob'})).body.personal.skills,0);
@@ -156,7 +162,7 @@ test('Google signatures, audience, expiry, verified email, invitations, and admi
   assert.equal(DB.db.prepare("SELECT COUNT(*) AS n FROM invitations WHERE email='new@example.com'").get().n,0);
   // A fresh configured admin receives admin privileges without an employee invitation.
   DB.db.prepare("DELETE FROM sessions WHERE user_id='admin'").run();
-  DB.db.prepare("DELETE FROM users WHERE id='admin'").run();
+  DB.db.prepare("UPDATE users SET email='old-admin@example.com' WHERE id='admin'").run();
   assert.equal((await login({subject:'google-admin-sub',email:'admin@example.com'})).status,200);
   assert.equal(DB.db.prepare("SELECT role FROM users WHERE id='google-admin-sub'").get().role,'admin');
  } finally {globalThis.fetch=originalFetch;}
@@ -174,7 +180,7 @@ test('server clocks resist manual edits and corrections require admin review',as
  entry=(await request('/api/dashboard')).body.timeEntries[0];
  assert.ok(entry.ended_at>999);
  const correction={entry_id:entry.id,started_at:entry.started_at-3600,ended_at:entry.ended_at,reason:'Started an hour before checking in'};
- assert.equal((await request('/api/time-requests',{user:'bob',method:'POST',body:correction})).status,400);
+ assert.equal((await request('/api/time-requests',{user:'bob',method:'POST',body:correction})).status,403);
  assert.equal((await request('/api/time-requests',{method:'POST',body:correction})).status,201);
  assert.equal((await request('/api/dashboard')).body.timeEntries[0].started_at,entry.started_at);
  assert.equal((await request('/api/time-requests')).status,403);
@@ -206,4 +212,94 @@ test('bids need admin approval before counting or stage updates; tasks stay pers
  assert.equal((await request('/api/tasks',{method:'POST',body:task})).status,201);
  assert.equal((await request('/api/dashboard')).body.tasks.length,1);
  assert.equal((await request('/api/dashboard',{user:'bob'})).body.tasks.length,0);
+});
+
+test('admin role management and all approval routes prevent self review and keep an audit trail',async()=>{
+ const {request,DB}=await fixture();
+ assert.equal((await request('/api/employee-role',{method:'PATCH',body:{user_id:'bob',role:'admin'}})).status,403);
+ assert.equal((await request('/api/employee-role',{user:'admin',method:'PATCH',body:{user_id:'bob',role:'admin'}})).status,200);
+ assert.equal((await request('/api/employee-role',{user:'admin',method:'PATCH',body:{user_id:'admin',role:'employee'}})).status,403);
+ const record=bid();await request('/api/bids',{user:'admin',method:'POST',body:record});
+ assert.equal((await request(`/api/bid-approvals/${record.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}})).status,403);
+ assert.equal((await request(`/api/bid-approvals/${record.id}`,{user:'bob',method:'PATCH',body:{status:'approved'}})).status,200);
+ const task={id:crypto.randomUUID(),title:'Admin work',task_type:'Administration',description:'Planning',next_step:'Follow up'};
+ await request('/api/tasks',{user:'admin',method:'POST',body:task});
+ let review=(await request('/api/work-reviews',{user:'admin'})).body.reviews.find(r=>r.record_id===task.id);
+ assert.equal((await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}})).status,403);
+ assert.equal((await request(`/api/work-reviews/${review.id}`,{user:'bob',method:'PATCH',body:{status:'approved'}})).status,200);
+ assert.equal((await request(`/api/work-reviews/${review.id}`,{user:'bob',method:'PATCH',body:{status:'rejected',note:'No'}})).status,409);
+ await request('/api/clock-in',{user:'admin',method:'POST',body:{quest:'Planning',description:'Scheduling'}});
+ const entry=(await request('/api/dashboard',{user:'admin'})).body.activeClock;
+ await request('/api/clock-out',{user:'admin',method:'POST',body:{id:entry.id}});
+ review=(await request('/api/work-reviews',{user:'bob'})).body.reviews.find(r=>r.record_id===entry.id);
+ assert.equal((await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}})).status,403);
+ assert.equal((await request(`/api/work-reviews/${review.id}`,{user:'bob',method:'PATCH',body:{status:'approved'}})).status,200);
+ await request('/api/time-requests',{user:'admin',method:'POST',body:{entry_id:entry.id,started_at:entry.started_at-60,ended_at:entry.started_at,reason:'Forgot to check in'}});
+ const correction=(await request('/api/time-requests',{user:'bob'})).body.requests[0];
+ assert.equal((await request(`/api/time-requests/${correction.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}})).status,403);
+ assert.equal((await request(`/api/time-requests/${correction.id}`,{user:'bob',method:'PATCH',body:{status:'approved'}})).status,200);
+ assert.equal((await request('/api/admin-audit')).status,403);
+ const log=(await request('/api/admin-audit',{user:'admin'})).body.entries;
+ assert.ok(log.some(e=>e.action==='PATCH /api/employee-role'&&e.outcome==='completed'));
+ assert.ok(log.some(e=>e.actor_id==='admin'&&e.outcome==='denied or failed (403)'));
+ assert.ok(log.some(e=>e.actor_id==='bob'&&e.action.includes('/api/work-reviews/')&&e.outcome==='completed'));
+ assert.equal(DB.db.prepare('SELECT COUNT(*) AS n FROM work_reviews WHERE reviewed_by=user_id').get().n,0);
+});
+
+test('linked goals count only approved work, respect baselines, and cannot be checked off manually',async()=>{
+ const {request}=await fixture();
+ await request('/api/goals',{method:'POST',body:{title:'Submit two bids',next_step:'Find opportunities',metric:'applied',target:2}});
+ const record=bid();await request('/api/bids',{method:'POST',body:record});
+ let goal=(await request('/api/dashboard')).body.goals[0];assert.equal(goal.progress,0);assert.equal(goal.done,0);
+ assert.equal((await request(`/api/goals/${goal.id}`,{method:'PATCH',body:{done:true}})).status,404);
+ await request(`/api/bid-approvals/${record.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
+ goal=(await request('/api/dashboard')).body.goals[0];assert.equal(goal.progress,1);
+ await request('/api/goals',{method:'POST',body:{title:'One more bid',next_step:'Submit',metric:'applied',target:1,start_from_now:true}});
+ const second=bid();await request('/api/bids',{method:'POST',body:second});await request(`/api/bid-approvals/${second.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
+ const goals=(await request('/api/dashboard')).body.goals;assert.ok(goals.every(g=>g.done===1));assert.equal(goals.find(g=>g.title==='One more bid').progress,1);
+ await request('/api/goals',{method:'POST',body:{title:'Two visits',next_step:'Arrange visits',metric:'task:Site visit',target:2}});
+ const task={id:crypto.randomUUID(),title:'Visit',task_type:'Site visit',description:'Measured floors',next_step:'Estimate'};
+ await request('/api/tasks',{method:'POST',body:task});
+ assert.equal((await request('/api/dashboard')).body.goals.find(g=>g.title==='Two visits').progress,0);
+ const review=(await request('/api/work-reviews',{user:'admin'})).body.reviews[0];await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
+ assert.equal((await request('/api/dashboard')).body.goals.find(g=>g.title==='Two visits').progress,1);
+});
+
+test('admins maintain lists and settings without changing identities or bypassing validation',async()=>{
+ const {request}=await fixture();
+ assert.equal((await request('/api/lists',{method:'POST',body:{list_name:'task_types',label:'New'}})).status,403);
+ assert.equal((await request('/api/lists',{user:'admin',method:'POST',body:{list_name:'task_types',value:'Site visit',label:'Property inspection'}})).status,200);
+ assert.equal((await request('/api/lists')).body.options.find(o=>o.value==='Site visit').label,'Property inspection');
+ assert.equal((await request('/api/lists',{user:'admin',method:'POST',body:{list_name:'task_types',value:'bid',label:'Bid',active:false}})).status,400);
+ assert.equal((await request('/api/settings',{user:'admin',method:'POST',body:{section:'shop',name:'New treat',points:25,cost:10}})).status,200);
+ assert.equal((await request('/api/settings',{method:'POST',body:{section:'shop',name:'Free',points:0,cost:10}})).status,403);
+ assert.equal((await request('/api/settings',{user:'admin',method:'POST',body:{section:'metrics',title:'Visits',label:'visits',source:'task:Site visit',goals:[1,2,5]}})).status,200);
+ assert.equal((await request('/api/settings',{user:'admin',method:'POST',body:{section:'metrics',title:'Bad',label:'count',source:'tasks',goals:[2,1]}})).status,400);
+ const task={id:crypto.randomUUID(),title:'Visit',task_type:'Site visit',description:'Measured',next_step:'Estimate'};await request('/api/tasks',{method:'POST',body:task});
+ const review=(await request('/api/work-reviews',{user:'admin'})).body.reviews[0];await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
+ const data=(await request('/api/dashboard')).body,track=data.configuration.metrics.find(m=>m.title==='Visits');
+ assert.equal(data.personal[track.id],1);assert.equal(data.company[track.id],1);
+ assert.ok(data.configuration.shop.some(r=>r.name==='New treat'));
+ assert.equal((await request('/api/settings',{user:'admin',method:'POST',body:{section:'ranks',id:'rank-0',name:'Starter',threshold:0,active:false}})).status,400);
+});
+
+test('admin edits to work require another reviewer and goal definitions are scoped',async()=>{
+ const {request}=await fixture();
+ await request('/api/employee-role',{user:'admin',method:'PATCH',body:{user_id:'bob',role:'admin'}});
+ const record=bid();await request('/api/bids',{method:'POST',body:record});await request(`/api/bid-approvals/${record.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
+ assert.equal((await request(`/api/bid-details/${record.id}`,{user:'admin',method:'PATCH',body:{...record,name:'Revised scope'}})).status,200);
+ let review=(await request('/api/work-reviews',{user:'bob'})).body.reviews[0];
+ assert.equal((await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}})).status,403);
+ assert.equal((await request('/api/dashboard')).body.bids[0].name,record.name);
+ assert.equal((await request(`/api/work-reviews/${review.id}`,{user:'bob',method:'PATCH',body:{status:'approved'}})).status,200);
+ assert.equal((await request('/api/dashboard')).body.bids[0].name,'Revised scope');
+ const task={id:crypto.randomUUID(),title:'Visit',task_type:'Site visit',description:'Measure',next_step:'Estimate'};await request('/api/tasks',{method:'POST',body:task});
+ review=(await request('/api/work-reviews',{user:'admin'})).body.reviews[0];await request(`/api/work-reviews/${review.id}`,{user:'admin',method:'PATCH',body:{status:'approved'}});
+ assert.equal((await request(`/api/task-details/${task.id}`,{user:'admin',method:'PATCH',body:{...task,title:'Updated visit'}})).status,200);
+ review=(await request('/api/work-reviews',{user:'bob'})).body.reviews[0];await request(`/api/work-reviews/${review.id}`,{user:'bob',method:'PATCH',body:{status:'approved'}});
+ assert.equal((await request('/api/dashboard')).body.tasks[0].title,'Updated visit');
+ await request('/api/goals',{method:'POST',body:{title:'A goal',next_step:'Work',metric:'applied',target:10}});
+ const goal=(await request('/api/dashboard')).body.goals[0];
+ assert.equal((await request(`/api/goal-definitions/${goal.id}`,{user:'admin',method:'PATCH',body:{title:'Revised target',next_step:'Work',metric:'applied',target:20,keep_baseline:true}})).status,201);
+ assert.equal((await request('/api/dashboard')).body.goals[0].target,20);
 });

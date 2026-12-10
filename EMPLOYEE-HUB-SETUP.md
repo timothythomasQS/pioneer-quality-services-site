@@ -58,3 +58,14 @@ Use Node 24 or later. Run `npm ci`, `npm test`, and `npm run build`.
 For local Cloudflare development, copy `wrangler.example.jsonc` to ignored `wrangler.jsonc`, replace the D1 ID, and put `GOOGLE_CLIENT_ID` and `ADMIN_EMAIL` in ignored `.dev.vars`. Apply migrations with `npm run db:migrate:local`, then run `npm run dev`. Add a separate local OAuth origin if testing real login locally; secure session cookies need a secure browser context.
 
 Tests cover unauthenticated access, record isolation, admin permissions, bid validation, idempotent submissions, activity attribution, stage histories, personal notes/goals, reward balance enforcement, and expired/revoked sessions. These tests do not substitute for a production Google consent and sign-in check.
+
+
+## Administrator maintenance and approvals
+
+Apply `migrations/0004_governance.sql` after migrations 0001–0003 before deploying the governance release. Existing records retain their earlier approved status. New tasks, clocked work, bid stages, and activity records need a separate administrator review. Bid and time-correction reviews cannot be performed by their owner; a person who requests an edit cannot approve that edit either.
+
+Admin → Employees → Make admin grants administrator access to an employee who has already signed in. Administrators cannot change their own role. Admin → Editable lists maintains task/work categories; Hub maintenance maintains page text, progress tracks, company reward groups and milestones, shop options, and ranks. Retiring options preserves record identities. Changing milestone thresholds can recalculate earned point totals; reward requests retain their original point cost.
+
+The admin action log records privileged requests before execution and their outcome afterward. `started` means the outcome was not recorded (for example, an interrupted request); it does not certify success. Logging begins with this release, and the interface provides no edit/delete operation for log entries.
+
+Linked goals use approved totals minus an optional starting baseline. Targets and descriptions can be maintained from the employee detail view. Work edits require review; planning goals and notes can be maintained directly and are logged.

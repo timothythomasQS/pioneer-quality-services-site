@@ -53,6 +53,6 @@ export const shopItems = [
   {id:"getaway",name:"Weekend getaway or dream experience",points:2000,cost:1000}
 ];
 
-export function pointsFor(counters) {
- return metrics.filter(m => m.id !== 'score').reduce((sum,m) => sum + m.goals.reduce((n,g,i) => n + ((counters[m.id] || 0) >= g ? pointAwards[i] : 0),0),0);
+export function pointsFor(counters, tracks = metrics) {
+ return tracks.filter(m => m.id !== 'score' && m.active !== false).reduce((sum,m) => sum + m.goals.reduce((n,g,i) => n + ((counters[m.id] || 0) >= g ? (pointAwards[i] ?? pointAwards.at(-1)) : 0),0),0);
 }
