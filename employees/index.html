@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Hub | Pioneer Quality Services</title>
+<meta name="description" content="Pioneer Quality Services employee hub for goals, progress, and team rewards.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{color-scheme:dark;--bg:#111614;--panel:#19211e;--line:#344039;--text:#f5f1e7;--muted:#afbeb5;--lime:#cdeb8c;--gold:#edc086;--radius:19px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}a{color:inherit}.wrap{width:min(1220px,calc(100% - 44px));margin:auto}header{border-bottom:1px solid var(--line)}nav{min-height:70px;display:flex;align-items:center;gap:20px;justify-content:space-between}.brand{font-size:17px;font-weight:800;letter-spacing:-.025em}.brand span{color:var(--lime);margin-right:8px}.links{display:flex;gap:25px;color:var(--muted);font-size:14px}.links a{text-decoration:none}.links a:hover{color:var(--lime)}.btn{border:1px solid var(--line);background:#26312a;color:var(--text);border-radius:10px;padding:9px 14px;font-weight:650}.btn:hover{border-color:var(--lime)}.primary{background:var(--lime);color:#172015;border-color:transparent}.hero{margin:34px 0 29px;border:1px solid #3c4c40;border-radius:25px;padding:40px;display:grid;grid-template-columns:1fr 310px;align-items:center;gap:28px;background:radial-gradient(ellipse at 98% 0%,#394b32 0%,transparent 55%),linear-gradient(120deg,#202f26,#1c2821)}.hero h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(46px,7vw,92px);letter-spacing:-.075em;line-height:.95;margin:0 0 17px}.hero p{color:var(--muted);max-width:510px;margin:0}.score{border-left:1px solid #526052;padding-left:28px}.score strong{font-size:40px;line-height:1.15;letter-spacing:-.05em;color:var(--lime)}.score label,.sub{color:var(--muted);font-size:13px}.bar{width:100%;height:6px;background:#354139;border-radius:100px;overflow:hidden;margin:12px 0 7px}.bar span{height:100%;display:block;background:var(--accent,var(--lime));border-radius:inherit}.section{margin:35px 0}.head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:14px}h2{font:500 35px/1.05 Georgia,serif;letter-spacing:-.045em;margin:0}h3{margin:0;font-size:17px;letter-spacing:-.01em}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.card,.reward{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:17px 19px;min-width:0}.cardhead,.rewardtop,.footerrow{display:flex;align-items:center;justify-content:space-between;gap:9px}.cardhead strong{color:var(--accent);font-size:19px;white-space:nowrap}.track{display:flex;align-items:start;list-style:none;padding:0;margin:18px 0 13px}.track li{text-align:center;flex:1;min-width:0;position:relative;font-size:11px;color:var(--muted)}.track li+li:before{content:"";height:1px;position:absolute;top:12px;left:-50%;width:100%;background:var(--line)}.track li.done+li.done:before{background:var(--accent)}.dot{isolation:isolate;position:relative;display:grid;place-items:center;margin:0 auto 5px;width:25px;height:25px;border-radius:50%;background:var(--panel);border:1px solid #536259;color:var(--muted);font-size:13px}.done .dot{background:var(--accent);border-color:var(--accent);color:#18201a}.next .dot{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}.reward{--accent:var(--gold);background:linear-gradient(135deg,#2c2821,#201f1a);border-color:#4d4435}.reward.unlocked{border-color:var(--gold)}.reward .status{color:var(--gold);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.08em}.reward p{margin:7px 0;color:#d4c7b5}.reward .btn{padding:5px 9px;font-size:12px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{border:1px solid var(--line);border-radius:13px;padding:11px;background:var(--panel)}.field label{display:block;margin-bottom:5px;color:var(--muted);font-size:13px}.adjust{display:flex;gap:5px}.adjust .btn{padding:6px;min-width:34px}.adjust input{min-width:0;width:100%}input,select{background:#101713;color:var(--text);border:1px solid #47574c;border-radius:8px;padding:7px 8px}.subject{display:flex;gap:8px;flex-wrap:wrap}.savecontrols{margin:14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.footerrow{margin:34px 0;color:var(--muted);flex-wrap:wrap}dialog{max-width:min(540px,calc(100vw - 32px));width:100%;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:19px;color:var(--text)}dialog::backdrop{background:#000a}dialog label{display:block;margin:12px 0 0}dialog input,dialog select{display:block;width:100%;margin-top:4px}dialog .actions{margin-top:19px;display:flex;gap:8px;justify-content:flex-end}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.empty{color:var(--muted)}[hidden]{display:none!important}@media(max-width:950px){.grid,.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:670px){.wrap{width:calc(100% - 26px)}.hero{grid-template-columns:1fr;padding:23px}.score{border-left:0;border-top:1px solid #526052;padding:18px 0 0}.grid,.controls{grid-template-columns:1fr}.links{display:none}.head{align-items:start}h2{font-size:30px}.head .sub{text-align:right}}
+.ladder{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:13px;align-self:start}.ladder h3{color:var(--gold);margin:0 0 10px}.ladder .reward{border-radius:12px;padding:10px;margin-top:7px}.ladder h4{margin:3px 0;font-size:15px}.ladder .reward p{margin:3px 0}.ladder .bar{margin:7px 0 4px}
+.tree-root{display:table;margin:14px auto 0;border:1px solid var(--lime);border-radius:9px;padding:6px 13px;color:var(--lime);font-size:13px;font-weight:700}.tree-root span{margin-right:5px}.tree-root:after{content:"";display:block;position:absolute;height:16px;width:1px;background:var(--line);left:50%;margin-top:6px}.tree-grid{padding-top:16px}.tree-grid .card{border-top:2px solid var(--accent)}.track .dot{border-radius:5px}.track li+li:before{background:color-mix(in srgb,var(--accent) 45%,var(--line))}.sp{display:block;color:var(--muted);font-size:10px;white-space:nowrap}.wallet{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;padding:16px 19px;border:1px solid var(--line);border-radius:14px;background:#202f26}.wallet strong{display:block;color:var(--lime);font-size:22px}.shop-heading{margin:20px 0 6px}.title-list{display:flex;flex-wrap:wrap;gap:8px}.btn:disabled{cursor:default;opacity:.57}.shop-item{--accent:var(--lime)}.shop-item .footerrow{margin:10px 0 0}.shop-item p{margin:5px 0}.shop-history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}@media(max-width:600px){.wallet{grid-template-columns:1fr 1fr}.wallet>div:first-child{grid-column:1/-1}}
+.planning{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:35px;align-items:start}.planning-form{display:flex;gap:6px;flex-wrap:wrap}.planning-form input{flex:1;min-width:160px}.goal-list{list-style:none;padding:0;margin:12px 0 0}.goal-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px 0;border-bottom:1px solid var(--line)}.goal-row label{display:flex;align-items:start;gap:8px;overflow-wrap:anywhere;min-width:0}.goal-row input{margin:4px 0 0;accent-color:var(--lime);flex:none}.goal-row .btn{padding:4px 7px;font-size:12px}.goal-done .goal-label{text-decoration:line-through;color:var(--muted)}textarea{display:block;width:100%;min-height:170px;resize:vertical;background:#101713;color:var(--text);border:1px solid #47574c;border-radius:8px;padding:10px;font:inherit}textarea:focus-visible{outline:3px solid var(--lime);outline-offset:3px}@media(max-width:760px){.planning{grid-template-columns:1fr}}.planning-form{gap:9px}.goal-title-field,.goal-details{width:100%}.planning-form label{display:block;font-size:13px;color:var(--muted)}.planning-form label input,.planning-form label select{display:block;margin-top:3px;width:100%;min-width:0}.goal-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.goal-meta{display:block;font-size:12px}.goal-meta.overdue{color:#ffb6a7}.goal-row .subject{flex:none}@media(max-width:380px){.goal-details{grid-template-columns:1fr 1fr}.goal-details label:first-child{grid-column:1/-1}} </style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="/" aria-label="Pioneer Quality Services home"><span aria-hidden="true">◆</span>Pioneer Quality Services</a><div class="links"><a href="#quests">Quest tree</a><a href="#shop">Skill shop</a><a href="#rewards">Rewards</a><a href="#log">Counters</a><a href="#goals">Goals</a><a href="#notes">Notes</a></div><a class="btn primary" href="#log">Update progress</a></nav></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title"><div><h1 id="title">Employee Hub</h1><p>Contract Quest · Track your goals, celebrate team milestones, and plan what comes next.</p></div><div class="score" id="score"></div></section>
+<section id="quests" class="section"><div class="head"><h2>Quest tree</h2><span class="sub" id="completed"></span></div><div class="subject" id="quest-views" aria-label="Quest progress view"></div><p class="sub" id="quest-note"></p><div class="tree-root"><span aria-hidden="true">◇</span> Contracting paths</div><div id="tracks" class="grid tree-grid"></div></section>
+<section id="shop" class="section" aria-labelledby="shop-title">
+<div class="head"><h2 id="shop-title">Skill point shop</h2><div class="subject" id="wallet-tabs" aria-label="Select wallet"></div></div>
+<p class="sub">Each person earns skill points from their own quest milestones. Titles, wallets, and redemptions are tracked separately in this browser.</p>
+<div class="wallet" id="wallet-summary"></div>
+<h3 class="shop-heading">Titles</h3><p class="sub">Titles unlock from total points earned. Equip any title you’ve unlocked.</p><div id="title-list" class="title-list"></div>
+<h3 class="shop-heading">Tangible rewards</h3><p class="sub">The shop opens at 100 points earned. Each item has a spending cap. Claiming reserves points and records a request for you to fulfill.</p><div id="shop-items" class="grid"></div>
+<h3 class="shop-heading">Redemption history</h3><div id="shop-history"></div><p id="shop-message" role="status" class="sub"></p>
+</section><section id="rewards" class="section"><div class="head"><h2>Rewards</h2><button id="add-reward" class="btn" type="button">+ Add reward</button></div><p class="sub">Planned spending across all paid rewards stays within 50% of cumulative profit. School donations target 10% of profit.</p><div id="reward-list" class="grid"></div></section>
+<section id="log" class="section"><div class="head"><h2>Progress counters</h2></div>
+<div class="subject" id="counter-tabs" aria-label="Select whose progress to edit"></div><p class="sub" id="counter-note"></p>
+<form id="progress-form"><div class="controls" id="fields"></div><div class="savecontrols"><button class="btn primary" type="submit">Save progress</button><span id="message" role="status" class="sub"></span></div></form></section>
+<p class="sub">Progress is saved on this device. Profiles are not employee sign-ins.</p>
+<div class="planning">
+<section id="goals" class="card" aria-labelledby="goals-title">
+<div class="head"><h2 id="goals-title">Goals</h2><span id="goals-summary" class="sub"></span></div>
+<form id="goal-form" class="planning-form">
+<label class="goal-title-field">Goal<input id="goal-text" required maxlength="160" placeholder="Example: Get three striping references"></label>
+<div class="goal-details">
+<label>Assign to<select id="goal-assignee"><option value="">Unassigned</option><option value="0">Tim</option><option value="1">Brother</option></select></label>
+<label>Due date<input id="goal-date" type="date" max="9999-12-31"></label>
+<label>Due time <span class="sub">(optional)</span><input id="goal-time" type="time" step="60"></label>
+</div>
+<div class="goal-details"><label>Counts toward<select id="goal-metric"><option value="">Checklist only</option></select></label><label>Amount<input id="goal-amount" type="number" disabled></label></div>
+<p class="sub">Completed counter goals add to Overall and to their assigned profile. Use manual counters for activity outside goals.</p>
+<button id="goal-submit" class="btn primary" type="submit">Add goal</button><button id="goal-cancel" class="btn" type="button" hidden>Cancel</button>
+</form>
+<ul class="goal-list" id="goal-list"></ul><p class="sub" id="goal-message" role="status"></p>
+</section>
+<section id="notes" class="card" aria-labelledby="notes-title">
+<div class="head"><h2 id="notes-title">Notes</h2><span class="sub" id="notes-status" role="status"></span></div>
+<label class="sr" for="notes-text">Shared notes</label><textarea id="notes-text" rows="8" maxlength="20000" placeholder="Keep bid ideas, follow-ups, and decisions here."></textarea>
+<p class="sub">Shared by both profiles in this browser. Included in your backup.</p>
+</section>
+</div><footer class="footerrow"><a href="/">← Back to main website</a><span>Progress is stored in this browser. Download a backup to move it to another device.</span><div class="subject"><button class="btn" id="export" type="button">Export backup</button><button class="btn" id="import" type="button">Import backup</button><input type="file" id="backup" accept="application/json,.json" hidden></div></footer>
+</main>
+<dialog id="reward-dialog" aria-labelledby="dialog-title"><form id="reward-form"><h2 id="dialog-title">Edit reward</h2><label>Reward name<input name="name" required maxlength="80"></label><label>Reward ladder<select name="group"></select></label><label>Spending cap ($)<input name="cost" type="number" required min="0" step="1" max="1000000000000"></label><label>Unlock with<select name="metric"></select></label><label>Target<input name="target" type="number" required min="1" step="1" max="1000000000000"></label><p id="reward-error" class="sub" role="alert"></p><div class="actions"><button id="remove-reward" class="btn" type="button">Remove</button><button id="cancel-reward" class="btn" type="button">Cancel</button><button class="btn primary" type="submit">Save reward</button></div></form></dialog>
+<script>
+"use strict";
+const metrics = [
+  {id:"applied",title:"Bids submitted",label:"bids",color:"#cdeb8c",step:1,goals:[1,3,5,10,25,50],xp:10},
+  {id:"prep",title:"Bid preparation hours",label:"hours",color:"#a4d8af",step:0.25,inputStep:0.25,goals:[1,5,10,25,50,100],xp:2},
+  {id:"awarded",title:"Contracts won",label:"wins",color:"#f0c489",step:1,goals:[1,2,5,10,20,35],xp:30},
+  {id:"delivered",title:"Contracts completed",label:"completed",color:"#9dd1c4",step:1,goals:[1,2,5,10,20,35],xp:25},
+  {id:"buyers",title:"Repeat buyers",label:"repeat buyers",color:"#c4aff3",step:1,goals:[1,2,3,5,10,20],xp:25},
+  {id:"employees",title:"Team size",label:"employees",color:"#e2af9f",step:1,goals:[1,2,3,5,10,20],xp:20},
+  {id:"skills",title:"Credentials earned",label:"credentials",color:"#abd4e7",step:1,goals:[1,2,3,5,8,12],xp:15},
+  {id:"revenue",title:"Contract revenue",label:"revenue",color:"#a5cf8d",step:1000,money:true,goals:[1000,5000,25000,100000,250000,1000000],xp:1},
+  {id:"profit",title:"Contract profit",label:"profit",color:"#edc086",step:1000,money:true,goals:[500,2500,10000,30000,100000,250000],xp:1},
+  {id:"score",title:"Personal score",label:"personal points",color:"#c8c9ee",step:5,goals:[5,10,25,50,100,250],xp:0}
+];
+const goalMetrics = metrics.filter(m => !["score","employees","buyers"].includes(m.id));
+function contribution(metric, amount) {
+  const track = goalMetrics.find(m => m.id === metric);
+  const step = track?.inputStep || 1;
+  return track && typeof amount === "number" && amount > 0 && amount <= limit && Number.isInteger(amount / step)
+    ? {metric,amount} : {metric:"",amount:0};
+}
+const groups = {dinners:"Celebration dinners",schools:"Give to schools",gifts:"Gifts for others",travel:"Trips",cars:"Garage goals",personal:"Personal rewards"};
+const sampleRewards = [
+  ["dinner","Celebration dinner","dinners",100,500],
+  ["family-dinner","Dinner with the whole family","dinners",250,1500],
+  ["table-dinner","Pay for a full table’s dinner","dinners",600,3500],
+  ["party-dinner","Pay for a full party’s dinner","dinners",1500,8000],
+  ["school-500","Donate $500 to schools","schools",500,5000],
+  ["school-5000","Donate $5,000 to schools","schools",5000,50000],
+  ["school-10000","Donate $10,000 to schools","schools",10000,100000],
+  ["gift-100","Give someone a $100 gift","gifts",100,1000],
+  ["gift-500","Give someone a $500 gift","gifts",500,6000],
+  ["gift-1000","Give someone a $1,000 gift","gifts",1000,12000],
+  ["gift-10000","Give someone a $10,000 gift","gifts",10000,120000],
+  ["trip-5000","Cover a $5,000 trip","travel",5000,25000],
+  ["trip-10000","Cover a $10,000 trip","travel",10000,75000],
+  ["trip-15000","Cover a $15,000 trip","travel",15000,150000],
+  ["car-10000","Buy a first project car","cars",10000,40000],
+  ["corvette","Buy a Corvette","cars",30000,200000],
+  ["dream-car","Buy a performance car","cars",90000,400000],
+  ["porsche","Buy a Porsche","cars",250000,1000000],
+  ["tool","Upgrade a favorite tool","personal",300,2500],
+  ["rolex","Buy a Rolex","personal",10000,225000]
+].map(([id,name,group,cost,target]) => ({id,name,group,cost,target,metric:"profit",claimed:false}));
+const oldDefaults = {
+  "first-review":["Celebration dinner","delivered",1], tool:["Upgrade a favorite tool","profit",2500],
+  team:["Team celebration","employees",3], trip:["Take a trip","profit",30000],
+  rolex:["Buy a Rolex","profit",100000], car:["Buy a muscle car","revenue",1000000]
+};
+const key = "contract-quest-goals-draft";
+const metricById = Object.fromEntries(metrics.map(m => [m.id,m]));
+const dollars = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+const abbreviated = new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1});
+const number = new Intl.NumberFormat("en-US");
+const byId = id => document.getElementById(id);
+const fmt = (m,v) => m.money ? dollars.format(v) : number.format(v);
+const brief = (m,v) => (m.money ? "$" : "") + abbreviated.format(v);
+const pointAwards = [10,20,35,55,80,120];
+const titleRanks = [
+  [0,"Greenie"],[40,"Bid Scout"],[100,"Contract Adventurer"],[250,"Quest Captain"],
+  [500,"Guild Champion"],[900,"Goldsmith"],[1450,"The Golden Hand"],[2200,"King Midas"]
+];
+const shopItems = [
+  {id:"coffee",name:"Coffee or bakery treat",points:40,cost:15},
+  {id:"lunch",name:"Lunch on the business",points:80,cost:30},
+  {id:"movie",name:"Movie night for two",points:150,cost:60},
+  {id:"meal",name:"Dinner or grocery gift card",points:225,cost:100},
+  {id:"hobby",name:"Hobby or wellness credit",points:400,cost:175},
+  {id:"class",name:"Class, workshop, or event tickets",points:650,cost:300},
+  {id:"experience",name:"Day out for you and a guest",points:1050,cost:500},
+  {id:"getaway",name:"Weekend getaway or dream experience",points:2000,cost:1000}
+];
+const shopById = Object.fromEntries(shopItems.map(item => [item.id,item]));
+const walletNames = ["Tim","Brother"];
+const emptyWallet = () => ({title:0,redemptions:[]});
+const shopGate = 100;
+const defaults = () => ({version:4,baseline:{},players:[{},{}],legacyPoints:0,view:"overall",notes:"",goals:[],rewards:sampleRewards.map(r => ({...r})),wallet:0,wallets:[emptyWallet(),emptyWallet()]});
+const esc = value => String(value).replace(/[&<>"']/g,c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const limit = 1000000000000;
+const valid = (n,min=0) => Number.isSafeInteger(n) && n >= min && n <= limit;
+function budgetError(rewards) {
+  let running = 0;
+  const paid = rewards.filter(r => r.cost > 0).sort((a,b) => a.target-b.target);
+  for (const r of paid) {
+    if (r.metric !== "profit") return "Paid rewards must unlock on contract profit.";
+    if (r.group === "schools" && (r.cost < r.target * .08 || r.cost > r.target * .12)) return "Set school donations at 8%–12% of the profit target. Ten percent is the default.";
+    running += r.cost;
+    if (running > r.target * .5) return "Planned rewards through " + dollars.format(r.target) + " of profit exceed the 50% cap.";
+  }
+  return "";
+}
+function goalDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+  const parsed = new Date(value + "T00:00:00Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === value ? value : "";
+}
+const goalTime = value => typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : "";
+function normalize(raw) {
+  if (!raw || ![1,2,3,4].includes(raw.version) || !Array.isArray(raw.rewards)) throw new Error("Invalid backup");
+  const legacy = raw.version === 1;
+  if (legacy && (!Array.isArray(raw.businesses) || raw.businesses.length !== 2 || raw.businesses.some(b => !b || typeof b !== "object"))) throw new Error("Invalid counters");
+  const split = raw.version === 4;
+  if (!legacy && !split && (!raw.counters || typeof raw.counters !== "object")) throw new Error("Invalid counters");
+  if (split && (!raw.baseline || !Array.isArray(raw.players) || raw.players.length !== 2 || raw.players.some(p => !p || typeof p !== "object"))) throw new Error("Invalid profiles");
+  const cleanCounters = (source,combine = false) => Object.fromEntries(metrics.map(m => {
+    const min = m.id === "profit" ? -limit : 0;
+    const clean = v => m.inputStep ? (Number.isFinite(v) && v >= min && v <= limit && Number.isSafeInteger(v / m.inputStep) ? v : 0) : (valid(v,min) ? v : 0);
+    const value = combine ? (m.id === "score" ? clean(raw.personal) : raw.businesses.reduce((sum,b) => sum + clean(b[m.id]),0)) : clean(source[m.id]);
+    return [m.id,Math.max(min,Math.min(limit,value))];
+  }));
+  const baseline = cleanCounters(split ? raw.baseline : raw.counters,legacy);
+  const players = split ? raw.players.map(profile => cleanCounters(profile)) : [{score:baseline.score},{}];
+  delete baseline.score;
+  const legacyPoints = split ? (valid(raw.legacyPoints) ? raw.legacyPoints : 0) : milestonePoints(baseline);
+  const ids = new Set();
+  let rewards = raw.rewards.map(r => {
+    if (!r || typeof r.id !== "string" || !/^[a-z0-9-]{1,80}$/i.test(r.id) || ids.has(r.id) || typeof r.name !== "string" || !r.name.trim() || r.name.length > 80 || !Object.hasOwn(metricById,r.metric) || !valid(r.target,1)) throw new Error("Invalid reward");
+    ids.add(r.id);
+    if (!legacy && (!Object.hasOwn(groups,r.group) || !valid(r.cost))) throw new Error("Invalid reward budget");
+    return {id:r.id,name:r.name,metric:r.metric,target:r.target,group:legacy ? "personal" : r.group,cost:legacy ? 0 : r.cost,claimed:r.claimed === true};
+  });
+  if (legacy) rewards = [...sampleRewards.map(r => ({...r})),...rewards.filter(r => {
+    const prev = Object.hasOwn(oldDefaults,r.id) ? oldDefaults[r.id] : null;
+    return r.claimed || !prev || prev.some((v,i) => v !== [r.name,r.metric,r.target][i]);
+  }).map((r,i) => ({...r,id:"legacy-" + i}))];
+  if (budgetError(rewards)) throw new Error("Invalid reward budget");
+  const wallets = [0,1].map(i => {
+    const wallet = raw.wallets?.[i];
+    if (!wallet) return emptyWallet();
+    const title = Number.isInteger(wallet.title) && titleRanks[wallet.title] ? wallet.title : 0;
+    const redemptions = Array.isArray(wallet.redemptions) ? wallet.redemptions.filter(entry => entry && Object.hasOwn(shopById,entry.item)).map(entry => ({item:entry.item,fulfilled:entry.fulfilled === true})) : [];
+    return {title,redemptions};
+  });
+  const goalIds = new Set();
+  const goals = (Array.isArray(raw.goals) ? raw.goals : []).filter(goal => {
+    if (!goal || typeof goal.id !== "string" || !/^[a-z0-9-]{1,50}$/i.test(goal.id) || goalIds.has(goal.id) || typeof goal.title !== "string" || !goal.title.trim() || goal.title.length > 160) return false;
+    goalIds.add(goal.id);
+    return true;
+  }).map(goal => {
+    const date = goalDate(goal.date);
+    return {id:goal.id,title:goal.title,done:goal.done === true,assignee:[0,1].includes(goal.assignee) ? goal.assignee : null,date,time:date ? goalTime(goal.time) : "",...contribution(goal.metric,goal.amount)};
+  });
+  const notes = typeof raw.notes === "string" ? raw.notes.slice(0,20000) : "";
+  return {version:4,baseline,players,legacyPoints,notes,goals,view:[0,1,"overall"].includes(raw.view) ? raw.view : "overall",rewards,wallet:raw.wallet === 1 ? 1 : 0,wallets};
+
+}
+let state = defaults();
+try {
+  const saved = localStorage.getItem(key);
+  if (saved) state = normalize(JSON.parse(saved));
+} catch {
+  byId("message").textContent = "Saved progress could not be loaded. You can import a backup.";
+}
+function save(message = "") {
+  try {
+    localStorage.setItem(key,JSON.stringify(state));
+    byId("message").textContent = message;
+    return true;
+  } catch {
+    byId("message").textContent = "Browser storage is unavailable. Export a backup before closing.";
+    return false;
+  }
+}
+function goalCredit(id, player = "overall") {
+  return state.goals.reduce((sum, goal) => goal.done && goal.metric === id && (player === "overall" || goal.assignee === player) ? sum + goal.amount : sum,0);
+}
+function total(id) {
+  return (state.baseline[id] || 0) + state.players.reduce((sum,p) => sum + (p[id] || 0),0) + goalCredit(id);
+}
+function viewValue(id, view = state.view) {
+  return view === "overall" ? total(id) : (state.players[view][id] || 0) + goalCredit(id,view);
+}
+function stats(view = state.view) {
+  let completed = 0;
+  let xp = viewValue("score",view);
+  for (const m of metrics) {
+    const value = Math.max(0,viewValue(m.id,view));
+    const count = m.goals.filter(g => value >= g).length;
+    completed += count;
+    xp += 50 * count;
+    if (m.id !== "score") xp += (m.money ? Math.floor(value / (m.id === "profit" ? 100 : 500)) : Math.floor(value)) * m.xp;
+  }
+  return {completed,xp};
+}
+function milestonePoints(counters) {
+  return metrics.filter(m => m.id !== "score").reduce((sum,m) => sum + m.goals.reduce((branch,g,i) => branch + ((counters[m.id] || 0) >= g ? pointAwards[i] : 0),0),0);
+}
+function earnedPoints(player = state.wallet) {
+  return state.legacyPoints + milestonePoints(Object.fromEntries(metrics.map(m => [m.id,viewValue(m.id,player)])));
+}
+function spentPoints(wallet) {
+  return wallet.redemptions.reduce((sum,entry) => sum + shopById[entry.item].points,0);
+}
+function canRedeem(item,wallet,earned) {
+  return earned >= shopGate && earned - spentPoints(wallet) >= item.points;
+}
+function bar(ratio) {
+  return '<div class="bar" aria-hidden="true"><span style="width:' + Math.max(0,Math.min(100,ratio*100)) + '%"></span></div>';
+}
+function renderProgress() {
+  const {completed,xp} = stats();
+  const viewName = state.view === "overall" ? "Overall" : walletNames[state.view];
+  const hasBaseline = Object.values(state.baseline).some(Boolean);
+  byId("quest-views").innerHTML = [["overall","Overall"],[0,walletNames[0]],[1,walletNames[1]]].map(([id,name]) => '<button type="button" class="btn ' + (state.view === id ? 'primary' : '') + '" data-view="' + id + '" aria-pressed="' + (state.view === id) + '">' + name + '</button>').join("");
+  byId("quest-note").textContent = state.view === "overall" ? (hasBaseline ? "Overall combines both profiles and your previous shared totals. Skill points come from individual quests." : "Overall combines both profiles. Skill points come from individual quests.") : viewName + " earns skill points here. Profit rewards still use overall profit.";
+
+  const level = Math.floor(xp / 100) + 1;
+  byId("score").innerHTML = '<label>' + viewName + ' progress · level ' + number.format(level) + '</label><br><strong>' + number.format(xp) + ' XP</strong>' + bar((xp%100)/100) + '<span class="sub">' + (100-xp%100) + ' XP to the next level · ' + fmt(metricById.score,viewValue("score")) + ' personal points</span>';
+  byId("completed").textContent = completed + " of " + metrics.reduce((sum,m) => sum + m.goals.length,0) + " milestones reached";
+  byId("tracks").innerHTML = metrics.map(m => {
+    const v = viewValue(m.id);
+    const next = m.goals.find(g => g > v);
+    const prior = m.goals.filter(g => g <= v).at(-1) || 0;
+    return '<article class="card" style="--accent:' + m.color + '"><div class="cardhead"><h3>' + m.title + '</h3><strong>' + fmt(m,v) + '</strong></div><ol class="track">' +
+      m.goals.map((g,i) => '<li class="' + (v>=g ? "done" : g===next ? "next" : "") + '" aria-label="' + fmt(m,g) + (v>=g ? " complete" : g===next ? " next milestone" : " locked") + '"><span class="dot" aria-hidden="true">' + (v>=g ? "✓" : "•") + '</span>' + brief(m,g) + (m.id === 'score' || state.view === 'overall' ? '' : '<span class="sp">+' + pointAwards[i] + ' SP</span>') + '</li>').join("") +
+      '</ol><div class="sub">' + (next ? fmt(m,next-v) + ' to the next milestone of ' + fmt(m,next) : "All milestones reached") + '</div>' + bar(next ? (v-prior)/(next-prior) : 1) + '</article>';
+  }).join("");
+  byId("reward-list").innerHTML = Object.entries(groups).map(([id,title]) => {
+    const entries = state.rewards.filter(r => r.group === id).sort((a,b) => a.target-b.target);
+    if (!entries.length) return "";
+    return '<section class="ladder"><h3>' + title + '</h3>' + entries.map(r => {
+    const m = metricById[r.metric];
+    const v = total(r.metric);
+    const unlocked = v >= r.target;
+    return '<article class="reward ' + (unlocked ? "unlocked" : "") + '"><div class="rewardtop"><span class="status">' + (r.claimed ? "Claimed" : unlocked ? "Unlocked" : "Locked") + '</span><button class="btn" type="button" data-edit="' + r.id + '" aria-label="Edit ' + esc(r.name) + '">Edit</button></div><h3>' + esc(r.name) + '</h3><p>' + fmt(m,r.target) + ' ' + m.label + (r.cost ? ' · ' + dollars.format(r.cost) + ' budget' : '') + '</p>' + bar(r.claimed ? 1 : v/r.target) + '<div class="rewardtop"><span class="sub">' + (r.claimed ? "Reward recorded" : unlocked ? "Milestone reached" : fmt(m,r.target-v) + " to go") + '</span>' + (r.claimed || unlocked ? '<button class="btn" type="button" data-claim="' + r.id + '">' + (r.claimed ? "Undo claim" : "Mark claimed") + '</button>' : "") + '</div></article>';
+   }).join("") + '</section>';
+  }).join("") || '<p class="empty">Add a reward to tie a milestone to something you want.</p>';
+}
+byId("quest-views").addEventListener("click",event => {
+  const button = event.target.closest("[data-view]");
+  if (!button) return;
+  const view = button.dataset.view;
+  state.view = view === "overall" ? "overall" : Number(view);
+  save();
+  renderProgress();
+});
+function renderShop() {
+  const earned = earnedPoints();
+  const wallet = state.wallets[state.wallet];
+  const spent = spentPoints(wallet);
+  const balance = Math.max(0,earned-spent);
+  const equipped = titleRanks[wallet.title][0] <= earned ? wallet.title : 0;
+  byId("wallet-tabs").innerHTML = walletNames.map((name,index) => '<button type="button" class="btn ' + (index === state.wallet ? "primary" : "") + '" data-wallet="' + index + '" aria-pressed="' + (index === state.wallet) + '">' + name + '</button>').join("");
+  byId("wallet-summary").innerHTML = '<div><span class="sub">' + walletNames[state.wallet] + ' · Equipped title</span><strong>' + titleRanks[equipped][1] + '</strong></div><div><span class="sub">Available points</span><strong>' + number.format(balance) + ' SP</strong></div><div><span class="sub">Lifetime points earned</span><strong>' + number.format(earned) + ' SP</strong></div>';
+  byId("title-list").innerHTML = titleRanks.map(([threshold,title],i) => {
+    const available = earned >= threshold;
+    return '<button type="button" class="btn ' + (i === equipped ? "primary" : "") + '" data-title="' + i + '" ' + (available && i !== equipped ? "" : "disabled") + '>' + title + ' · ' + (i === equipped ? "Equipped" : available ? "Equip" : number.format(threshold) + " SP earned") + '</button>';
+  }).join("");
+  byId("shop-items").innerHTML = shopItems.map(item => {
+    const eligible = canRedeem(item,wallet,earned);
+    const reason = earned < shopGate ? (shopGate-earned) + " SP to open shop" : eligible ? "Redeem" : number.format(item.points - (earned-spent)) + " SP short";
+    return '<article class="card shop-item"><h3>' + item.name + '</h3><p class="sub">Up to ' + dollars.format(item.cost) + '</p><div class="footerrow"><strong>' + number.format(item.points) + ' SP</strong><button type="button" class="btn" data-item="' + item.id + '" ' + (eligible ? "" : "disabled") + '>' + reason + '</button></div></article>';
+  }).join("");
+  byId("shop-history").innerHTML = wallet.redemptions.map((entry,i) => {
+    const item = shopById[entry.item];
+    return '<div class="shop-history-row"><span><strong>' + item.name + '</strong><br><span class="sub">' + item.points + ' SP · up to ' + dollars.format(item.cost) + ' · ' + (entry.fulfilled ? "Fulfilled" : "Requested") + '</span></span>' + (entry.fulfilled ? "" : '<div class="subject"><button class="btn" type="button" data-fulfill="' + i + '">Mark fulfilled</button><button class="btn" type="button" data-undo="' + i + '">Cancel and refund</button></div>') + '</div>';
+  }).reverse().join("") || '<p class="sub">No rewards redeemed yet.</p>';
+}
+byId("shop").addEventListener("click",event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  const wallet = state.wallets[state.wallet];
+  const earned = earnedPoints();
+  let message = "";
+  if (button.dataset.wallet !== undefined) {
+    if (!selectProfile(Number(button.dataset.wallet))) return;
+  } else if (button.dataset.title !== undefined) {
+    const index = Number(button.dataset.title);
+    if (!titleRanks[index] || earned < titleRanks[index][0]) return;
+    wallet.title = index;
+    message = "Title equipped.";
+  } else if (button.dataset.item) {
+    const item = shopById[button.dataset.item];
+    if (!item || !canRedeem(item,wallet,earned)) return;
+    wallet.redemptions.push({item:item.id,fulfilled:false});
+    message = "Reward requested. " + item.points + " points reserved.";
+  } else {
+    const index = Number(button.dataset.fulfill ?? button.dataset.undo);
+    const entry = wallet.redemptions[index];
+    if (!entry || entry.fulfilled) return;
+    if (button.dataset.fulfill !== undefined) {
+      entry.fulfilled = true;
+      message = "Reward marked fulfilled.";
+    } else {
+      wallet.redemptions.splice(index,1);
+      message = "Request canceled and points refunded.";
+    }
+  }
+  save();
+  renderShop();
+  byId("shop-message").textContent = message;
+});
+function renderCounters() {
+  byId("counter-tabs").innerHTML = walletNames.map((name,index) => '<button type="button" class="btn ' + (index === state.wallet ? "primary" : "") + '" data-profile="' + index + '" aria-pressed="' + (index === state.wallet) + '">' + name + '</button>').join("");
+  byId("counter-note").textContent = "Editing " + walletNames[state.wallet] + "’s totals. Log your own bid research, site visits, estimating, and proposal writing. Count each contract, dollar, and employee once in the overall totals.";
+  byId("fields").innerHTML = metrics.map(m => {
+    const v = state.players[state.wallet][m.id] || 0;
+    return '<div class="field"><label for="counter-' + m.id + '">' + m.title + (m.money ? ' ($)' : '') + '</label><div class="adjust"><button class="btn" type="button" data-delta="-' + m.step + '" data-metric="' + m.id + '" aria-label="Subtract ' + m.step + ' from ' + m.title + '">−</button><input id="counter-' + m.id + '" name="' + m.id + '" type="number" required step="' + (m.inputStep || 1) + '" min="' + (m.id==="profit" ? "-1000000000000" : "0") + '" max="1000000000000" value="' + v + '"><button class="btn" type="button" data-delta="' + m.step + '" data-metric="' + m.id + '" aria-label="Add ' + m.step + ' to ' + m.title + '">+' + m.step + '</button></div></div>';
+  }).join("");
+}
+const progress = byId("progress-form");
+function commitCounters() {
+  if (!progress.reportValidity()) return false;
+  const data = new FormData(progress);
+  for (const m of metrics) {
+    const value = Number(data.get(m.id));
+    state.players[state.wallet][m.id] = value;
+  }
+  save("Progress saved.");
+  renderProgress();
+  renderShop();
+  return true;
+}
+function selectProfile(index) {
+  if (index === state.wallet) return true;
+  if (!commitCounters()) return false;
+  state.wallet = index;
+  save();
+  renderCounters();
+  renderShop();
+  return true;
+}
+byId("counter-tabs").addEventListener("click",event => {
+  const button = event.target.closest("[data-profile]");
+  if (button) selectProfile(Number(button.dataset.profile));
+});
+progress.addEventListener("submit",event => {event.preventDefault();commitCounters();});
+progress.addEventListener("click",event => {
+  const button = event.target.closest("[data-delta]");
+  if (!button) return;
+  const field = progress.elements[button.dataset.metric];
+  const current = field.valueAsNumber;
+  field.value = Math.min(Number(field.max),Math.max(Number(field.min),(Number.isFinite(current) ? current : 0) + Number(button.dataset.delta)));
+  commitCounters();
+});
+const dialog = byId("reward-dialog");
+const rewardForm = byId("reward-form");
+rewardForm.elements.metric.innerHTML = metrics.map(m => '<option value="' + m.id + '">' + m.title + '</option>').join("");
+rewardForm.elements.group.innerHTML = Object.entries(groups).map(([id,label]) => '<option value="' + id + '">' + label + '</option>').join("");
+let editing = null;
+function editReward(reward) {
+  editing = reward?.id || null;
+  byId("dialog-title").textContent = reward ? "Edit reward" : "Add reward";
+  rewardForm.elements.name.value = reward?.name || "";
+  rewardForm.elements.group.value = reward?.group || "personal";
+  rewardForm.elements.cost.value = reward?.cost || 0;
+  rewardForm.elements.metric.value = reward?.metric || "profit";
+  byId("reward-error").textContent = "";
+  rewardForm.elements.target.value = reward?.target || "";
+  byId("remove-reward").hidden = !reward;
+  dialog.showModal();
+}
+byId("add-reward").addEventListener("click",() => editReward());
+byId("cancel-reward").addEventListener("click",() => dialog.close());
+byId("remove-reward").addEventListener("click",() => {
+  state.rewards = state.rewards.filter(r => r.id !== editing);
+  save();
+  dialog.close();
+  renderProgress();
+});
+byId("reward-list").addEventListener("click",event => {
+  const edit = event.target.closest("[data-edit]");
+  const claim = event.target.closest("[data-claim]");
+  if (edit) editReward(state.rewards.find(r => r.id === edit.dataset.edit));
+  if (claim) {
+    const reward = state.rewards.find(r => r.id === claim.dataset.claim);
+    if (reward.claimed || total(reward.metric) >= reward.target) reward.claimed = !reward.claimed;
+    save();
+    renderProgress();
+  }
+});
+rewardForm.addEventListener("submit",event => {
+  event.preventDefault();
+  const name = rewardForm.elements.name.value.trim();
+  if (!name) {rewardForm.elements.name.focus();return;}
+  const metric = rewardForm.elements.metric.value;
+  const target = rewardForm.elements.target.valueAsNumber;
+  const previous = state.rewards.find(r => r.id === editing);
+  const cost = rewardForm.elements.cost.valueAsNumber;
+  const group = rewardForm.elements.group.value;
+  const reward = {id:editing || "r-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8),name,metric,target,cost,group,claimed:Boolean(previous?.claimed && previous.metric === metric && previous.target === target && previous.cost === cost)};
+  const next = previous ? state.rewards.map(r => r.id === editing ? reward : r) : [...state.rewards,reward];
+  const error = budgetError(next);
+  if (error) {
+    byId("reward-error").textContent = error;
+    return;
+  }
+  state.rewards = next;
+  save();
+  dialog.close();
+  renderProgress();
+});
+const goalForm = byId("goal-form");
+const goalInput = byId("goal-text");
+const assigneeInput = byId("goal-assignee");
+const dateInput = byId("goal-date");
+const timeInput = byId("goal-time");
+const goalMetric = byId("goal-metric");
+const goalAmount = byId("goal-amount");
+for (const track of goalMetrics) goalMetric.add(new Option(track.title,track.id));
+function syncGoalAmount(amount = "") {
+  const metric = metricById[goalMetric.value];
+  const step = metric?.inputStep || 1;
+  goalAmount.disabled = !metric;
+  goalAmount.required = Boolean(metric);
+  goalAmount.min = step;
+  goalAmount.max = limit;
+  goalAmount.step = step;
+  goalAmount.value = amount;
+}
+goalMetric.addEventListener("change",() => syncGoalAmount(goalMetric.value ? 1 : ""));
+const dueDateFormat = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric"});
+const dueTimeFormat = new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit"});
+function showGoalSchedule(goal) {
+  const person = walletNames[goal.assignee] || "Unassigned";
+  if (!goal.date) return '<span class="sub goal-meta">' + person + '</span>';
+  const due = new Date(goal.date + "T" + (goal.time || "23:59:59"));
+  const deadline = dueDateFormat.format(due) + (goal.time ? " at " + dueTimeFormat.format(due) + " local time" : "");
+  const overdue = !goal.done && Date.now() > due.getTime();
+  return '<span class="sub goal-meta' + (overdue ? " overdue" : "") + '">' + person + ' · ' + (overdue ? "Overdue " : "Due ") + deadline + '</span>';
+}
+let editingGoal = null;
+function resetGoalForm() {
+  editingGoal = null;
+  goalInput.value = "";
+  assigneeInput.value = "";
+  dateInput.value = "";
+  timeInput.value = "";
+  goalMetric.value = "";
+  syncGoalAmount();
+  byId("goal-submit").textContent = "Add goal";
+  byId("goal-cancel").hidden = true;
+}
+function renderGoals() {
+  const count = state.goals.filter(goal => goal.done).length;
+  byId("goals-summary").textContent = count + " of " + state.goals.length + " complete";
+  byId("goal-list").innerHTML = state.goals.map(goal => '<li class="goal-row ' + (goal.done ? 'goal-done' : '') + '"><label><input type="checkbox" data-goal="' + goal.id + '" ' + (goal.done ? 'checked' : '') + '><span><span class="goal-label">' + esc(goal.title) + '</span>' + showGoalSchedule(goal) + (goal.metric ? '<span class="sub goal-meta">+' + fmt(metricById[goal.metric],goal.amount) + ' · ' + metricById[goal.metric].title + '</span>' : '') + '</span></label><div class="subject"><button class="btn" type="button" data-goal-action="edit" data-id="' + goal.id + '" aria-label="Edit ' + esc(goal.title) + '">Edit</button><button class="btn" type="button" data-goal-action="remove" data-id="' + goal.id + '" aria-label="Remove ' + esc(goal.title) + '">Remove</button></div></li>').join("");
+}
+function renderPlanning() {
+  resetGoalForm();
+  renderGoals();
+  byId("notes-text").value = state.notes;
+  byId("notes-status").textContent = "";
+  byId("goal-message").textContent = "";
+}
+function saveGoals(message) {
+  byId("goal-message").textContent = save() ? message : "Backup needed to keep these changes.";
+  renderGoals();
+  renderProgress();
+  renderShop();
+}
+goalForm.addEventListener("submit",event => {
+  event.preventDefault();
+  const title = goalInput.value.trim();
+  if (!title) {goalInput.focus();return;}
+  const date = goalDate(dateInput.value);
+  const time = goalTime(timeInput.value);
+  if (time && !date) {
+    byId("goal-message").textContent = "Choose a date for the due time.";
+    dateInput.focus();
+    return;
+  }
+  const assignee = ["0","1"].includes(assigneeInput.value) ? Number(assigneeInput.value) : null;
+  const goal = state.goals.find(entry => entry.id === editingGoal);
+  const credit = contribution(goalMetric.value,goalAmount.valueAsNumber);
+  if (goalMetric.value && !credit.metric) {
+    byId("goal-message").textContent = "Enter a valid amount for this counter.";
+    return;
+  }
+  const details = {title,assignee,date,time,...credit};
+  if (goal) Object.assign(goal,details);
+  else state.goals.push({id:"g-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8),done:false,...details});
+  resetGoalForm();
+  saveGoals(goal ? "Goal updated." : "Goal added.");
+  goalInput.focus();
+});
+byId("goal-cancel").addEventListener("click",() => {resetGoalForm();goalInput.focus();});
+byId("goal-list").addEventListener("change",event => {
+  const goal = state.goals.find(entry => entry.id === event.target.dataset.goal);
+  if (!goal) return;
+  goal.done = event.target.checked;
+  saveGoals(goal.done ? "Goal complete." : "Goal reopened.");
+  byId("goal-list").querySelector('[data-goal="' + goal.id + '"]')?.focus();
+});
+byId("goal-list").addEventListener("click",event => {
+  const button = event.target.closest("[data-goal-action]");
+  if (!button) return;
+  const goal = state.goals.find(entry => entry.id === button.dataset.id);
+  if (!goal) return;
+  if (button.dataset.goalAction === "edit") {
+    editingGoal = goal.id;
+    goalInput.value = goal.title;
+    assigneeInput.value = goal.assignee ?? "";
+    dateInput.value = goal.date || "";
+    timeInput.value = goal.time || "";
+    goalMetric.value = goal.metric || "";
+    syncGoalAmount(goal.amount || "");
+    byId("goal-submit").textContent = "Save goal";
+    byId("goal-cancel").hidden = false;
+  } else {
+    state.goals = state.goals.filter(entry => entry.id !== goal.id);
+    if (editingGoal === goal.id) resetGoalForm();
+    saveGoals("Goal removed.");
+  }
+  goalInput.focus();
+});
+byId("notes-text").addEventListener("input",event => {
+  state.notes = event.target.value;
+  byId("notes-status").textContent = save() ? "Saved" : "Export a backup to keep changes";
+});
+byId("export").addEventListener("click",() => {
+  if (!commitCounters()) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "contract-quest-backup.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+byId("import").addEventListener("click",() => byId("backup").click());
+byId("backup").addEventListener("change",async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const restored = normalize(JSON.parse(await file.text()));
+    if (window.confirm("Replace current progress and rewards with this backup?")) {
+      state = restored;
+      save("Backup imported.");
+      renderCounters();
+      renderProgress();
+      renderShop();
+      renderPlanning();
+    }
+  } catch {
+    byId("message").textContent = "This file could not be imported as a Contract Quest backup.";
+  }
+  event.target.value = "";
+});
+renderCounters();
+renderProgress();
+renderShop();
+renderPlanning();
+</script>
+</body>
+</html>
